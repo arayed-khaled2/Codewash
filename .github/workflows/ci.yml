@@ -1,0 +1,38 @@
+name: CI
+
+# Se lance à chaque PR vers main et à chaque push sur main
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Installer les dépendances
+        run: npm ci
+        env:
+          # Pas besoin d'Electron pour lint et build : on évite de le télécharger
+          ELECTRON_SKIP_BINARY_DOWNLOAD: 1
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
+
+      # À ajouter quand les tests existeront :
+      # - name: Tests + couverture
+      #   run: npm test -- --coverage
