@@ -1,0 +1,11 @@
+eliott-rpg-game@0.0.0 /home/khaled/B-ING-300-PAR-3-1-codewash-46
+└─┬ electron-builder@26.8.1
+  └─┬ app-builder-lib@26.8.1
+    ├─┬ @electron/rebuild@4.0.3
+    │ ├─┬ node-gyp@11.5.0
+    │ │ ├─┬ make-fetch-happen@14.0.3
+    │ │ │ └─┬ cacache@19.0.1
+    │ │ │   └── tar@7.5.13 deduped
+    │ │ └── tar@7.5.13 deduped
+    │ └── tar@7.5.13 deduped
+    └── tar@7.5.13
