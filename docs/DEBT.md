@@ -60,15 +60,25 @@ Le problème c'est que tout ça est appelé directement dans la logique du jeu. 
 
 ## 2. Mesures de départ
 
-| Mesure | Outil / commande | Résultat |
+Toutes les mesures se refont avec un seul script, lancé depuis la racine du projet :
+
+    ./scripts/measure.sh
+
+Les résultats arrivent dans `docs/metrics/` et le graphe est mis à jour dans `docs/graph.svg`.
+
+Les mesures de départ ont été prises sur le commit `4ff8704` (le projet tel qu'on l'a reçu). Les fichiers correspondants commencent par `before-` dans `docs/metrics/`.
+
+| Mesure | Outil | Résultat au départ |
 |---|---|---|
-| Couverture de tests | pas de tests | 0 % |
-| Complexité cyclomatique | ESLint avec la règle complexity : `npx eslint src --rule '{"complexity":["warn",10]}'` | 14 fonctions au-dessus de 10. La pire est dans `SkillCard.jsx` avec 107, ensuite `App.jsx` avec 31 |
-| Duplication | jscpd : `npx jscpd src --min-tokens 50` | 9 blocs copiés, 324 lignes, soit 5,95 % du code |
-| Taille des fichiers | `find src -name '*.js*' \| xargs wc -l` | 6 938 lignes en tout. `App.jsx` 1 492, `GlobalStyles.jsx` 1 302, `SkillCard.jsx` 778 |
-| Vulnérabilités | `npm audit > docs/metrics/npm-audit-before.txt` | 36 (1 critique, 27 hautes, 7 moyennes, 1 faible) |
+| Couverture de tests | aucun test | 0 % |
+| Complexité cyclomatique | ESLint, règle `complexity` (limite 10) | 14 fonctions au-dessus de 10. La pire est dans `SkillCard.jsx` avec 107, ensuite `App.jsx` avec 31 |
+| Duplication | jscpd 4 (`--min-tokens 50`) | 9 blocs copiés, 324 lignes sur 37 fichiers, soit 5,95 % |
+| Taille des fichiers | `wc -l` | 6 938 lignes en tout. `App.jsx` 1 492, `GlobalStyles.jsx` 1 302, `SkillCard.jsx` 778 |
+| Vulnérabilités | `npm audit` | 36 (1 critique, 27 hautes, 7 moyennes, 1 faible) |
 
 Pour la complexité : c'est le nombre de chemins possibles dans une fonction, chaque `if`, `&&` ou `?` en rajoute un. On a pris 10 comme limite parce que c'est la valeur par défaut d'ESLint, au-delà ça devient vraiment dur à tester.
+
+On a fixé la version de jscpd dans le script (`jscpd@4`). En testant, on s'est rendu compte qu'avec la dernière version on trouvait 6 copies au lieu de 9 sur le même code. Si l'outil change, les chiffres changent et on ne peut plus comparer avant/après, donc on garde toujours la même version.
 
 ---
 
