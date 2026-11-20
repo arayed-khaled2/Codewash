@@ -1,0 +1,140 @@
+# Registre de dette technique (CodeWash)
+
+Ce fichier liste tout ce qu'on a trouvé de problématique dans le projet qu'on a reçu, et comment on compte s'en occuper. On le met à jour au fur et à mesure : quand une PR corrige un point, elle cite son numéro (DEBT-XX) et on change le statut ici.
+
+Toutes les mesures "avant" ont été faites sur le premier commit (`chore: import legacy project as received`), donc sur le projet tel qu'on l'a reçu.
+
+Répartition : Khaled s'est occupé de la carte du code, de la liste des problèmes, de la matrice de risque et du plan. Gaspard s'est occupé des mesures (coverage, complexité, duplication, taille des fichiers). On a fait `npm audit` ensemble.
+
+---
+
+## 1. Carte du code
+
+### Les technos
+
+Le jeu est fait en React 19 avec Vite, Tailwind pour le style, et Electron pour sortir une version Windows en .exe. Quand on l'a reçu, il n'y avait aucun test, et la seule CI présente servait juste à construire le .exe.
+
+### Qui appelle qui
+
+![Graphe des dépendances](graph.svg)
+
+Graphe généré avec `npx madge --image docs/graph.svg src/main.jsx`.
+
+Ce qu'on en retient :
+- presque tout passe par `App.jsx`, il importe quasiment tous les autres fichiers
+- `SkillCard.jsx` gère l'affichage de tous les mini-jeux
+- `MenuDrawer_old.jsx` n'est importé nulle part, c'est du code mort
+- pas de dépendance circulaire, au moins ça
+
+### Où sont les données
+
+Tout l'état du jeu est dans `App.jsx` (26 `useState`), il n'y a pas de store séparé.
+
+Ce qui est sauvegardé dans le localStorage :
+
+| Clé | Ce qu'il y a dedans |
+|---|---|
+| `currentProfile_v1` | le profil actif (1, 2 ou 3) |
+| `heroProfileNames_v1` | le nom des profils |
+| `heroParentStatus_v1` | si un parent a validé le profil |
+| `heroSkills_v23_p{id}` | les niveaux, le thème et les stats d'un profil |
+| `heroSkills_v23` | l'ancienne version de la sauvegarde, gardée pour le profil 1 |
+| `borderEffect_p{id}` et `borderColor_p{id}` | la bordure choisie |
+
+Ce qui n'est pas sauvegardé : la vie du joueur, le combat en cours, les menus ouverts, et le volume (il revient à la valeur par défaut à chaque lancement, ce qui est un peu pénible).
+
+### Les entrées/sorties
+
+| Quoi | Où on l'a trouvé |
+|---|---|
+| Sauvegarde | `localStorage` est lu et écrit directement à plusieurs endroits de `App.jsx` |
+| Son | appels directs à `soundManager` (`playClick()`, `playLevelUp()`, etc.) |
+| Micro | `webkitSpeechRecognition`, qui envoie la voix aux serveurs de Google |
+| Date | `new Date()` pour compter les jours de connexion |
+| Hasard | `getRandomMob` et `Math.random` pour choisir les monstres |
+| Réseau | des images de secours chargées depuis `placehold.co` et `transparenttextures.com` |
+
+Le problème c'est que tout ça est appelé directement dans la logique du jeu. Du coup pour les tests, on ne peut pas facilement remplacer le son, la date ou le hasard par une fausse version.
+
+---
+
+## 2. Mesures de départ
+
+Toutes les mesures se refont avec un seul script, lancé depuis la racine du projet :
+
+    ./scripts/measure.sh
+
+Les résultats arrivent dans `docs/metrics/` et le graphe est mis à jour dans `docs/graph.svg`.
+
+Les mesures de départ ont été prises sur le commit `4ff8704` (le projet tel qu'on l'a reçu). Les fichiers correspondants commencent par `before-` dans `docs/metrics/`.
+
+| Mesure | Outil | Résultat au départ |
+|---|---|---|
+| Couverture de tests | aucun test | 0 % |
+| Complexité cyclomatique | ESLint, règle `complexity` (limite 10) | 14 fonctions au-dessus de 10. La pire est dans `SkillCard.jsx` avec 107, ensuite `App.jsx` avec 31 |
+| Duplication | jscpd 4 (`--min-tokens 50`) | 9 blocs copiés, 324 lignes sur 37 fichiers, soit 5,95 % |
+| Taille des fichiers | `wc -l` | 6 938 lignes en tout. `App.jsx` 1 492, `GlobalStyles.jsx` 1 302, `SkillCard.jsx` 778 |
+| Vulnérabilités | `npm audit` | 36 (1 critique, 27 hautes, 7 moyennes, 1 faible) |
+
+Pour la complexité : c'est le nombre de chemins possibles dans une fonction, chaque `if`, `&&` ou `?` en rajoute un. On a pris 10 comme limite parce que c'est la valeur par défaut d'ESLint, au-delà ça devient vraiment dur à tester.
+
+On a fixé la version de jscpd dans le script (`jscpd@4`). En testant, on s'est rendu compte qu'avec la dernière version on trouvait 6 copies au lieu de 9 sur le même code. Si l'outil change, les chiffres changent et on ne peut plus comparer avant/après, donc on garde toujours la même version.
+
+---
+
+## 3. Les problèmes trouvés
+
+Pour l'effort on a fait simple : petit = quelques heures, moyen = à peu près une journée, gros = plusieurs jours.
+
+| ID | Où | Problème | Impact | Risque | Effort | Priorité | Statut |
+|---|---|---|---|---|---|---|---|
+| DEBT-01 | `App.jsx` | Le fichier fait 1 492 lignes et s'occupe de tout : données, règles du jeu, son, micro, affichage | Très dur à lire et à tester | Élevé | Gros | Haute | Ouvert |
+| DEBT-02 | `App.jsx`, `handleSuccessHit` (l.444) | Une seule fonction de 360 lignes qui gère les dégâts, l'XP, les niveaux, les badges et les sons | Le cœur du jeu n'est pas testable en l'état | Élevé | Gros | Haute | Ouvert |
+| DEBT-03 | `App.jsx`, `handleSwitchProfile` (l.925) | Bug : quand on change de profil, les stats et la bordure de l'ancien profil sont gardées et sauvegardées dans le nouveau | Les sauvegardes se mélangent entre profils | Élevé | Petit | Haute | Ouvert |
+| DEBT-04 | `App.jsx`, l.50 à 52 | Bug : si la sauvegarde est corrompue, `JSON.parse` plante et on a un écran blanc | Le jeu ne se lance plus du tout | Élevé | Petit | Haute | Ouvert |
+| DEBT-05 | `App.jsx` (`loadSkills`, `loadTheme`, `loadStats`, `getProfileStats`) | Le même code de lecture de sauvegarde est copié 4 fois | Si on change le format il faut penser à modifier 4 endroits | Moyen | Petit | Moyenne | Ouvert |
+| DEBT-06 | `App.jsx`, l.491, 652, 834, 854 et 1481 | Le bloc "ajouter 1 à une stat puis vérifier les succès" est copié 5 fois | Facile d'en oublier un | Moyen | Petit | Moyenne | Ouvert |
+| DEBT-07 | `App.jsx`, fonctions `load…` et micro (l.1043) | Au premier lancement, l'absence de sauvegarde est traitée comme une erreur (on voit "Failed to parse theme/stats" dans la console). Et quand le micro plante, le joueur n'est pas prévenu | Console polluée, et le joueur ne comprend pas ce qui se passe | Moyen | Petit | Moyenne | Ouvert |
+| DEBT-08 | `App.jsx` | Le son, la date et le hasard sont appelés directement dans la logique | Impossible d'avoir des tests fiables | Moyen | Moyen | Haute | Ouvert |
+| DEBT-09 | `App.jsx` | Des nombres sans nom un peu partout : un boss tous les 20 niveaux, 7 difficultés, 10 cœurs | On doit deviner les règles du jeu en lisant le code | Faible | Petit | Basse | Ouvert |
+| DEBT-10 | `App.jsx` et textes des quêtes | Le thème "minecraft" et des noms Minecraft sont écrits en dur (Netherite, "redstone circuits" dans la quête de maths) | Bloque la feature Thèmes | Moyen | Petit | Moyenne | Ouvert |
+| DEBT-11 | Tout l'affichage | Les textes sont en anglais directement dans le code ("Level Up!", "YOU DIED"…) et le micro est réglé en en-US | Bloque la feature Traduction | Moyen | Moyen | Moyenne | Ouvert |
+| DEBT-12 | `App.jsx`, l.999 à 1101 | Une vingtaine de `console.log` de debug oubliés | Console illisible | Faible | Petit | Basse | Ouvert |
+| DEBT-13 | Jeu de lecture | Bug : le micro ne marche pas, on a une erreur `network` dans la console. La reconnaissance vocale passe par les serveurs de Google, et ça ne marche ni dans Electron ni dans Chromium sous Linux. Pourtant `docs/MICROPHONE_FEATURE.md` dit que ça marche dans le .exe | Le jeu de lecture est injouable | Élevé | Moyen | Haute | Ouvert |
+| DEBT-14 | Jeu de calcul (`SkillCard.jsx` l.581) | Le nombre de cases affichées donne le nombre de chiffres de la réponse, ce qui aide l'enfant. Et tout l'affichage du jeu tient sur une seule ligne de code | Indice involontaire, et code très dur à modifier | Moyen | Moyen | Moyenne | Ouvert |
+| DEBT-15 | `SkillCard.jsx` l.605 | Il y a un bouton "Skip / Manual Success" visible qui permet de gagner sans répondre | N'importe qui peut tricher | Moyen | Petit | Moyenne | Ouvert |
+| DEBT-16 | `package.json` | 36 vulnérabilités d'après `npm audit`. La critique vient de `tar@7.5.13`, qui est une dépendance d'`electron-builder` (on l'a vérifié avec `npm ls tar`, voir `metrics/npm-ls-tar.txt`). Il ne sert qu'à construire le .exe | Le risque concerne la machine qui build, pas les joueurs | Moyen | Petit | Moyenne | Ouvert |
+| DEBT-17 | `.github/workflows/build-exe.yml` | La CI qu'on a reçue échoue dès le premier push, et en plus elle crée une nouvelle release GitHub à chaque push sur main | CI rouge et des releases inutiles | Moyen | Petit | Moyenne | Ouvert |
+| DEBT-18 | `SkillCard.jsx` (l.65) | Une seule fonction affiche tous les mini-jeux, avec une complexité de 107 (de loin la pire du projet) | Toucher un mini-jeu risque d'en casser un autre | Élevé | Gros | Haute | Ouvert |
+| DEBT-19 | `MenuDrawer_old.jsx` | Ancienne version de `MenuDrawer.jsx` qui n'est plus utilisée. Elle représente 4 des 9 copies trouvées par jscpd | Code mort qui fausse les mesures de duplication | Faible | Petit | Basse | Ouvert |
+| DEBT-20 | `CosmeticsDrawer.jsx`, `ResetModal.jsx` et `ParentalVerificationModal.jsx` | Des morceaux d'affichage copiés-collés | Il faut faire la même modif à plusieurs endroits | Faible | Petit | Basse | Ouvert |
+
+---
+
+## 4. Matrice de risque
+
+On a classé chaque problème selon son impact (à quel point c'est grave) et sa probabilité (est-ce que ça arrive ou gêne souvent).
+
+| | Probabilité faible | Probabilité moyenne | Probabilité forte |
+|---|---|---|---|
+| Impact fort | DEBT-04 | DEBT-03, DEBT-16 | DEBT-01, DEBT-02, DEBT-13, DEBT-18 |
+| Impact moyen | DEBT-15 | DEBT-05, DEBT-06, DEBT-07, DEBT-14, DEBT-17 | DEBT-08, DEBT-10, DEBT-11 |
+| Impact faible | DEBT-19 | DEBT-12, DEBT-20 | DEBT-09 |
+
+L'idée c'est de commencer par la case en haut à droite.
+
+---
+
+## 5. Plan d'attaque
+
+1. **Mettre en place la CI et les tests.** La CI doit bloquer le merge si le lint, le build ou les tests échouent. Ensuite on écrit des tests qui figent le comportement actuel sur les cas importants : un coup réussi, une mauvaise réponse, une montée de niveau, le chargement d'une sauvegarde et le changement de profil. On commence par là parce que sans tests, on n'a aucun moyen de savoir si une refacto casse quelque chose.
+
+2. **Corriger ce qui est rapide.** DEBT-03 et DEBT-04 (les deux bugs de sauvegarde), supprimer `MenuDrawer_old.jsx` (DEBT-19) et réparer l'ancienne CI (DEBT-17). Ça demande peu de temps pour un vrai gain.
+
+3. **Regrouper la sauvegarde dans un seul fichier** (DEBT-05 et DEBT-07). Ça enlève les copies et ça permet de tester la sauvegarde toute seule.
+
+4. **Sortir le son, la date et le hasard de la logique du jeu**, puis découper `handleSuccessHit` et `SkillCard` (DEBT-08, 02, 06 et 18). C'est le gros morceau, mais il faut que ce soit fait avant d'ajouter le quiz (New game), sinon on va empiler du code sur quelque chose de fragile.
+
+5. **Sortir les textes et le thème du code** (DEBT-10 et DEBT-11), pour pouvoir faire les features Traduction et Thèmes proprement.
+
+6. **Mettre à jour les dépendances** (DEBT-16) en dernier. `npm audit fix` peut casser le build, mais à ce moment-là la CI nous préviendra.
