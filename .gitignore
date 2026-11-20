@@ -1,0 +1,8 @@
+node_modules/
+dist/
+release/
+coverage/
+.DS_Store
+._*
+Thumbs.db
+*.log
