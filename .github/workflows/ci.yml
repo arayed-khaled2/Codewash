@@ -2,9 +2,9 @@ name: CI
 
 # Se lance à chaque PR vers main et à chaque push sur main
 on:
-  pull_request:
-    branches: [main]
   push:
+    branches: ['**']
+  pull_request:
     branches: [main]
 
 jobs:
