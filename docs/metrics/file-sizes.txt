@@ -1,4 +1,4 @@
-  6971 total
+  6740 total
   1492 src/App.jsx
   1302 src/components/ui/GlobalStyles.jsx
    778 src/components/skills/SkillCard.jsx
@@ -8,7 +8,6 @@
    318 src/constants/achievements.js
    287 src/utils/soundManager.js
    262 src/components/drawers/MenuDrawer.jsx
-   231 src/components/drawers/MenuDrawer_old.jsx
    217 src/utils/achievementUtils.js
    150 src/components/PhantomEvent.jsx
    142 src/components/profile/ProfileCard.jsx
