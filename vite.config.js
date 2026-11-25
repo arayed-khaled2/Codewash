@@ -13,7 +13,7 @@ export default defineConfig({
       exclude: ['src/**/__tests__/**', 'src/main.jsx'],
       // Seuils : la commande échoue si la couverture descend en dessous.
       // On les remonte à chaque nouvelle série de tests.
-      thresholds: { statements: 53, branches: 49, functions: 49, lines: 56 },
+      thresholds: { statements: 54, branches: 51, functions: 49, lines: 57 },
     },
   },
 })
