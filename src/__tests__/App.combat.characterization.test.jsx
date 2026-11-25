@@ -60,7 +60,7 @@ describe('combat de calcul dans le jeu', () => {
         `);
     });
 
-    it('une bonne réponse blesse le monstre et donne de l\'XP', () => {
+    it("une bonne réponse blesse le monstre et donne de l'XP", () => {
         const [a, b] = lancerCombatDeCalcul();
         const avant = sauvegarde().skills.math;
 

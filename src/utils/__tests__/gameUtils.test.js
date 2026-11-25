@@ -1,9 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import {
-    getDifficultyMultiplier,
-    getEncounterType,
-    getExpectedDifficulty,
-} from '../gameUtils';
+import { getDifficultyMultiplier, getEncounterType, getExpectedDifficulty } from '../gameUtils';
 
 describe('getDifficultyMultiplier', () => {
     it('returns 3^(difficulty - 1)', () => {
