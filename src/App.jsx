@@ -922,15 +922,21 @@ const App = () => {
         playClick();
     };
 
-    const handleSwitchProfile = (newId) => {
+        const handleSwitchProfile = (newId) => {
         if (newId === currentProfile) return;
         playClick();
         const newSkills = loadSkills(newId);
         const newTheme = loadTheme(newId);
         setSkills(newSkills);
         setActiveTheme(newTheme);
+        // DEBT-03 : recharger aussi les stats et les cosmétiques du nouveau profil,
+        // sinon ceux de l'ancien profil sont sauvegardés dans le nouveau
+        setStats(loadStats(newId));
+        setSelectedBorder(localStorage.getItem(`borderEffect_p${newId}`) || 'solid');
+        setBorderColor(localStorage.getItem(`borderColor_p${newId}`) || '#FFD700');
         setCurrentProfile(newId);
     };
+    
     const handleRenameProfile = (id, newName) => {
         setProfileNames(prev => ({ ...prev, [id]: newName }));
     };
