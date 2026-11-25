@@ -67,10 +67,13 @@ describe('sauvegarde au premier lancement', () => {
 
 describe('ancienne sauvegarde (clé heroSkills_v23 sans numéro de profil)', () => {
     it('est reprise pour le profil 1', () => {
-        localStorage.setItem('heroSkills_v23', JSON.stringify({
-            skills: { math: { level: 7, xp: 15 } },
-            theme: 'minecraft',
-        }));
+        localStorage.setItem(
+            'heroSkills_v23',
+            JSON.stringify({
+                skills: { math: { level: 7, xp: 15 } },
+                theme: 'minecraft',
+            }),
+        );
         render(<App />);
         const math = sauvegarde(1).skills.math;
         expect({ niveau: math.level, xp: math.xp }).toMatchInlineSnapshot(`
@@ -84,16 +87,19 @@ describe('ancienne sauvegarde (clé heroSkills_v23 sans numéro de profil)', () 
 
 describe('changement de profil', () => {
     it('le profil 2 démarre au niveau 1 même si le profil 1 a progressé', () => {
-        localStorage.setItem('heroSkills_v23_p1', JSON.stringify({
-            skills: { math: { level: 12, xp: 0 } },
-        }));
+        localStorage.setItem(
+            'heroSkills_v23_p1',
+            JSON.stringify({
+                skills: { math: { level: 12, xp: 0 } },
+            }),
+        );
         render(<App />);
         fireEvent.click(screen.getByText(/Player 2/));
         expect(localStorage.getItem('currentProfile_v1')).toBe('2');
         expect(sauvegarde(2).skills.math.level).toBe(1);
     });
 
-        // DEBT-03 corrigé (issue #8) : avant, le profil 2 héritait de la bordure
+    // DEBT-03 corrigé (issue #8) : avant, le profil 2 héritait de la bordure
     // et des stats du profil 1. Ces deux tests vérifient que ce n'est plus le cas.
     it('le profil 2 garde sa propre bordure (DEBT-03)', () => {
         localStorage.setItem('borderEffect_p1', 'rainbow');
@@ -104,9 +110,12 @@ describe('changement de profil', () => {
     });
 
     it('le profil 2 garde ses propres stats (DEBT-03)', () => {
-        localStorage.setItem('heroSkills_v23_p1', JSON.stringify({
-            stats: { totalMobsDefeated: 42 },
-        }));
+        localStorage.setItem(
+            'heroSkills_v23_p1',
+            JSON.stringify({
+                stats: { totalMobsDefeated: 42 },
+            }),
+        );
         render(<App />);
         fireEvent.click(screen.getByText(/Player 2/));
         expect(sauvegarde(2).stats.totalMobsDefeated).toBe(0);
