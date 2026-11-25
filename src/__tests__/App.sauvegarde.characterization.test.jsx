@@ -93,13 +93,24 @@ describe('changement de profil', () => {
         expect(sauvegarde(2).skills.math.level).toBe(1);
     });
 
-    it('BUG DEBT-03 : la bordure du profil 1 est recopiée dans le profil 2', () => {
+        // DEBT-03 corrigé (issue #8) : avant, le profil 2 héritait de la bordure
+    // et des stats du profil 1. Ces deux tests vérifient que ce n'est plus le cas.
+    it('le profil 2 garde sa propre bordure (DEBT-03)', () => {
         localStorage.setItem('borderEffect_p1', 'rainbow');
         render(<App />);
         fireEvent.click(screen.getByText(/Player 2/));
-        // Comportement actuel (faux) : le profil 2 hérite de la bordure du profil 1.
-        // Quand DEBT-03 sera corrigé, ce test devra attendre 'solid' (la valeur par défaut).
-        expect(localStorage.getItem('borderEffect_p2')).toBe('rainbow');
+        expect(localStorage.getItem('borderEffect_p2')).toBe('solid');
+        expect(localStorage.getItem('borderEffect_p1')).toBe('rainbow');
+    });
+
+    it('le profil 2 garde ses propres stats (DEBT-03)', () => {
+        localStorage.setItem('heroSkills_v23_p1', JSON.stringify({
+            stats: { totalMobsDefeated: 42 },
+        }));
+        render(<App />);
+        fireEvent.click(screen.getByText(/Player 2/));
+        expect(sauvegarde(2).stats.totalMobsDefeated).toBe(0);
+        expect(sauvegarde(1).stats.totalMobsDefeated).toBe(42);
     });
 });
 
