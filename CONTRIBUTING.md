@@ -20,13 +20,16 @@
 - À partir du 24/11/2026, on écrit tout en français (commits, issues, commentaires). Les premiers commits sont en anglais.
 
 ## Avant de demander une relecture
-Les trois commandes doivent passer sans erreur :
+Les quatre commandes doivent passer sans erreur :
 
 ```bash
+npm run format:check
 npm run lint
 npm run build
 npm run test:coverage
 ```
+
+Si `format:check` échoue, lancer `npm run format` puis commiter les fichiers reformatés.
 
 La couverture ne doit pas descendre sous les seuils de `vite.config.js`. Quand on ajoute des tests, on remonte les seuils.
 
@@ -37,7 +40,7 @@ La couverture ne doit pas descendre sous les seuils de `vite.config.js`. Quand o
 
 ## Intégration continue (CI)
 - GitHub Actions n'est pas disponible sur l'organisation Epitech (pas de minutes)
-- La CI (lint, build, tests et couverture) tourne sur un mirror privé : https://github.com/arayed-khaled2/Codewash/actions
+- La CI (lint, format, build, tests et couverture) tourne sur un mirror privé : https://github.com/arayed-khaled2/Codewash/actions
 - Pour pousser sur les deux repos d'un coup, chaque membre configure son `origin` :
 
 ```bash
