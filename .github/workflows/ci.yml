@@ -30,12 +30,11 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Format (Prettier)
+        run: npm run format:check
+
       - name: Build
         run: npm run build
 
       - name: Tests + couverture
         run: npm run test:coverage
-
-      # À ajouter quand les tests existeront :
-      # - name: Tests + couverture
-      #   run: npm test -- --coverage
