@@ -7,22 +7,6 @@ Clone found (jsx):
    src/components/ui/ParentalVerificationModal.jsx [79:117 - 92:47]
 
 Clone found (javascript):
- - src/components/drawers/MenuDrawer.jsx [41:40 - 174:163] (133 lines, 1357 tokens)
-   src/components/drawers/MenuDrawer_old.jsx [85:27 - 181:92]
-
-Clone found (jsx):
- - src/components/drawers/MenuDrawer.jsx [20:5 - 32:35] (12 lines, 172 tokens)
-   src/components/drawers/MenuDrawer_old.jsx [40:5 - 52:11]
-
-Clone found (jsx):
- - src/components/drawers/MenuDrawer.jsx [36:63 - 50:26] (14 lines, 157 tokens)
-   src/components/drawers/MenuDrawer_old.jsx [50:10 - 64:23]
-
-Clone found (jsx):
- - src/components/drawers/MenuDrawer.jsx [57:63 - 136:22] (79 lines, 781 tokens)
-   src/components/drawers/MenuDrawer_old.jsx [95:50 - 173:22]
-
-Clone found (javascript):
  - src/components/drawers/CosmeticsDrawer.jsx [259:152 - 287:68] (28 lines, 219 tokens)
    src/components/drawers/CosmeticsDrawer.jsx [118:52 - 184:79]
 
@@ -37,16 +21,16 @@ Clone found (jsx):
 ┌────────────┬────────────────┬─────────────┬──────────────┬──────────────┬──────────────────┬───────────────────┐
 │ Format     │ Files analyzed │ Total lines │ Total tokens │ Clones found │ Duplicated lines │ Duplicated tokens │
 ├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤
-│ javascript │ 21             │ 2541        │ 23712        │ 2            │ 161 (6.34%)      │ 1576 (6.65%)      │
+│ javascript │ 20             │ 2392        │ 22407        │ 1            │ 28 (1.17%)       │ 219 (0.98%)       │
 ├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤
-│ jsx        │ 16             │ 2882        │ 32076        │ 7            │ 163 (5.66%)      │ 1565 (4.88%)      │
+│ jsx        │ 15             │ 2651        │ 30084        │ 4            │ 58 (2.19%)       │ 455 (1.51%)       │
 ├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤
 │ css        │ 1              │ 54          │ 233          │ 0            │ 0 (0%)           │ 0 (0%)            │
 ├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤
-│ Total:     │ 38             │ 5477        │ 56021        │ 9            │ 324 (5.92%)      │ 3141 (5.61%)      │
+│ Total:     │ 36             │ 5097        │ 52724        │ 5            │ 86 (1.69%)       │ 674 (1.28%)       │
 └────────────┴────────────────┴─────────────┴──────────────┴──────────────┴──────────────────┴───────────────────┘
-Found 9 clones.
-time: 358.325ms
+Found 5 clones.
+time: 338.728ms
 
 💡 Auto-refactor with AI: npx skills add kucherenko/jscpd
 🎩 New: Gangsta Agents — discipline your AI coding → gangsta.page
