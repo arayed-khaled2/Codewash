@@ -115,11 +115,22 @@ describe('changement de profil', () => {
 });
 
 describe('sauvegarde abîmée', () => {
-    it('BUG DEBT-04 : des noms de profils illisibles font planter le jeu', () => {
+    // DEBT-04 corrigé (issue #9) : avant, une sauvegarde illisible faisait planter
+    // le jeu (écran blanc). Maintenant, le jeu repart avec les valeurs par défaut.
+    it('des noms de profils illisibles : le jeu se lance avec les noms par défaut', () => {
         localStorage.setItem('heroProfileNames_v1', '{pas du json');
-        vi.spyOn(console, 'error').mockImplementation(() => {}); // React affiche l'erreur
-        // Comportement actuel (faux) : le jeu plante au lieu d'utiliser les noms par défaut.
-        // Quand DEBT-04 sera corrigé, ce test devra vérifier que le jeu se lance.
-        expect(() => render(<App />)).toThrow();
+        render(<App />);
+        expect(screen.getByText(/Player 2/)).toBeTruthy();
+    });
+
+    it('un statut parental illisible : le jeu se lance quand même', () => {
+        localStorage.setItem('heroParentStatus_v1', '{pas du json');
+        expect(() => render(<App />)).not.toThrow();
+    });
+
+    it('un numéro de profil illisible : le jeu repart sur le profil 1', () => {
+        localStorage.setItem('currentProfile_v1', 'abc');
+        render(<App />);
+        expect(localStorage.getItem('currentProfile_v1')).toBe('1');
     });
 });

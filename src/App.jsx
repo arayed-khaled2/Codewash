@@ -46,10 +46,29 @@ const MIC_OFF_TEXT = "Mic Off";
 // Boss healing animation duration (ms)
 const BOSS_HEALING_ANIMATION_DURATION = 600;
 
+// DEBT-04 : lit une valeur JSON du localStorage sans jamais planter.
+// Si la clé n'existe pas ou si son contenu est illisible, on renvoie la valeur par défaut.
+const lireJSON = (cle, valeurParDefaut) => {
+    const texte = localStorage.getItem(cle);
+    if (!texte) return valeurParDefaut;
+    try {
+        return JSON.parse(texte);
+    } catch {
+        console.warn(`Sauvegarde illisible pour "${cle}", valeurs par défaut utilisées`);
+        return valeurParDefaut;
+    }
+};
+
+// DEBT-04 : lit le numéro du profil actif (1, 2 ou 3), sinon revient au profil 1
+const lireProfilActif = () => {
+    const profil = parseInt(localStorage.getItem('currentProfile_v1'), 10);
+    return [1, 2, 3].includes(profil) ? profil : 1;
+};
+
 const App = () => {
-    const [currentProfile, setCurrentProfile] = useState(() => localStorage.getItem('currentProfile_v1') ? parseInt(localStorage.getItem('currentProfile_v1')) : 1);
-    const [profileNames, setProfileNames] = useState(() => localStorage.getItem('heroProfileNames_v1') ? JSON.parse(localStorage.getItem('heroProfileNames_v1')) : { 1: "Player 1", 2: "Player 2", 3: "Player 3" });
-    const [parentStatus, setParentStatus] = useState(() => localStorage.getItem('heroParentStatus_v1') ? JSON.parse(localStorage.getItem('heroParentStatus_v1')) : { 1: false, 2: false, 3: false });
+    const [currentProfile, setCurrentProfile] = useState(lireProfilActif);
+    const [profileNames, setProfileNames] = useState(() => lireJSON('heroProfileNames_v1', { 1: "Player 1", 2: "Player 2", 3: "Player 3" }));
+    const [parentStatus, setParentStatus] = useState(() => lireJSON('heroParentStatus_v1', { 1: false, 2: false, 3: false }));
     const [playerHealth, setPlayerHealth] = useState(10);
     
     const getStorageKey = (profileId) => `heroSkills_v23_p${profileId}`;
@@ -936,7 +955,7 @@ const App = () => {
         setBorderColor(localStorage.getItem(`borderColor_p${newId}`) || '#FFD700');
         setCurrentProfile(newId);
     };
-    
+
     const handleRenameProfile = (id, newName) => {
         setProfileNames(prev => ({ ...prev, [id]: newName }));
     };
