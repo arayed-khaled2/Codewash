@@ -21,8 +21,10 @@ flowchart TD
         Ui[ui/<br/>cœurs, toasts, images]
     end
 
-    subgraph Logique[Logique pure - src/utils et src/constants]
+    subgraph Logique[Logique pure - src/logic, src/utils et src/constants]
         GameUtils[gameUtils.js<br/>XP, dégâts, monstres, défis]
+        Combat[logic/combat.js<br/>coup réussi, XP, niveaux, badges]
+        Hasard[utils/hasard.js<br/>tirages au hasard]
         Achievements[achievementUtils.js<br/>succès]
         Constants[constants/<br/>données du jeu, succès, assets]
     end
@@ -42,9 +44,11 @@ flowchart TD
 
 | Bloc | Rôle | Testé ? |
 |---|---|---|
-| `App.jsx` | Contient presque tout l'état (environ 26 `useState`) et les règles du jeu (`handleSuccessHit`, combats, profils). C'est le gros point faible (DEBT-01, DEBT-02) | Oui, par des tests de caractérisation qui affichent tout le jeu |
+| `App.jsx` | Contient presque tout l'état (environ 26 `useState`) et les règles du jeu (combats, profils). Depuis l'issue #13, les calculs d'un coup réussi sont dans `logic/combat.js` : `App.jsx` ne fait plus que jouer les sons et animations. Il reste le gros point faible (DEBT-01) | Oui, par des tests de caractérisation qui affichent tout le jeu |
 | `components/` | Affichage. `SkillCard.jsx` dessine tous les mini-jeux dans une seule fonction (DEBT-18) | En partie, à travers `App` |
 | `utils/gameUtils.js`, `achievementUtils.js` | Calculs purs : XP, dégâts, choix des monstres, succès | Oui, tests unitaires |
+| `logic/combat.js` | Coup réussi, mort, stats de victoire : fonctions pures qui renvoient la nouvelle compétence et des événements (#13) | Oui, 100 % |
+| `utils/hasard.js` | Tirages au hasard, avec un paramètre `hasard` remplaçable dans les tests (#12) | Oui, 100 % |
 | `constants/` | Données : liste des mini-jeux, défis par difficulté, succès, chemins des images | Indirectement |
 | `services/storage.js` | Lecture et écriture de la sauvegarde | Oui |
 | `utils/soundManager.js` | Musique et bruitages | En partie (le son est coupé dans les tests) |
@@ -58,7 +62,7 @@ sequenceDiagram
     actor Enfant
     participant Card as SkillCard
     participant App as App.jsx
-    participant Utils as gameUtils
+    participant Utils as logic/combat.js
     participant Save as localStorage
 
     Enfant->>Card: clique sur "Calculate!"
@@ -67,7 +71,9 @@ sequenceDiagram
     App-->>Card: défi à afficher
     Enfant->>Card: tape ou dit la réponse
     Card->>App: onMathSubmit / micro
-    App->>Utils: dégâts, XP, niveau
+    App->>Utils: appliquerCoupReussi(compétence)
+    Utils-->>App: nouvelle compétence + événements
+    App->>App: sons et animations selon les événements
     App->>Save: sauvegarde du profil
     App-->>Card: monstre touché, XP, succès
 ```
@@ -85,10 +91,10 @@ Dans la version `.exe`, le `localStorage` est rangé par Electron dans le dossie
 | Quoi | Où | Comment on le remplace dans les tests |
 |---|---|---|
 | Sauvegarde | `services/storage.js` (et encore quelques accès directs dans `App.jsx`) | jsdom fournit un faux `localStorage`, vidé avant chaque test |
-| Son | `utils/soundManager.js` | `HTMLMediaElement.play` et `pause` remplacés par des fonctions vides |
+| Son | `utils/soundManager.js`, appelé par `App.jsx` (`jouerLesEvenements`), jamais par la logique depuis la #13 | `HTMLMediaElement.play` et `pause` remplacés par des fonctions vides |
 | Micro | `utils/speechRecognition.js` | on passe un faux objet `win` aux fonctions |
-| Hasard | `Math.random` dans `gameUtils.js` | `vi.spyOn(Math, 'random')` |
-| Date | `new Date()` dans `App.jsx` | pas encore remplaçable (DEBT-08) |
+| Hasard | `utils/hasard.js`, et un paramètre `hasard` dans `gameUtils.js` et `logic/combat.js` (#12) | on passe un faux hasard, par exemple `() => 0`. Les tests d'App figent encore `Math.random` |
+| Date | `dateDuJour(maintenant)` dans `achievementUtils.js` (#12) | on passe une fausse date |
 | Réseau | reconnaissance vocale (serveurs Google), images de secours | non testé |
 
 ## Comment c'est vérifié
@@ -99,4 +105,4 @@ Dans la version `.exe`, le `localStorage` est rangé par Electron dans le dossie
 
 ## Où ça doit aller ensuite
 
-Le plan est dans [DEBT.md, section 5](DEBT.md#5-plan-dattaque). En résumé : sortir la date et le son de la logique (DEBT-08), découper `handleSuccessHit` (DEBT-02) puis `SkillCard` (DEBT-18), et sortir les textes pour la traduction (DEBT-11).
+Le plan est dans [DEBT.md, section 5](DEBT.md#5-plan-dattaque). En résumé : la date, le hasard et le son sont sortis de la logique (DEBT-08, #12 et #13), et `handleSuccessHit` est découpé (DEBT-02, #13). Restent `SkillCard` (DEBT-18) et les textes pour la traduction (DEBT-11).

@@ -1,5 +1,5 @@
-  8756 total
-  1635 src/App.jsx
+  8884 total
+  1406 src/App.jsx
   1302 src/components/ui/GlobalStyles.jsx
   1118 src/components/skills/SkillCard.jsx
    723 src/constants/gameData.jsx
@@ -11,14 +11,16 @@
    237 src/__tests__/App.sauvegarde.characterization.test.jsx
    225 src/utils/achievementUtils.js
    212 src/components/profile/ProfileCard.jsx
+   172 src/logic/combat.js
+   152 src/logic/__tests__/combat.test.js
    150 src/components/PhantomEvent.jsx
    132 src/components/ui/ParentalVerificationModal.jsx
    127 src/utils/__tests__/speechRecognition.test.jsx
    121 src/components/modals/ResetModal.jsx
+   120 src/__tests__/App.combat.characterization.test.jsx
    118 src/components/drawers/SettingsDrawer.jsx
     98 src/utils/__tests__/combat.characterization.test.js
     98 src/components/ui/PixelHeart.jsx
-    87 src/__tests__/App.combat.characterization.test.jsx
     87 src/services/__tests__/storage.test.js
     77 src/utils/__tests__/hasard.test.js
     74 src/components/ui/AchievementToast.jsx
