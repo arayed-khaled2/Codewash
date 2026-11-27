@@ -51,6 +51,7 @@ git remote set-url --add --push origin git@github.com:arayed-khaled2/Codewash.gi
 ## Mesures
 - `./scripts/measure.sh` refait toutes les mesures du registre de dette (complexité, duplication, vulnérabilités, taille des fichiers, graphe)
 - On remesure après chaque grosse refacto pour garder la preuve avant/après
+
 ## CHANGELOG
 - Chaque PR ajoute une ligne dans la section **Non publié** de `CHANGELOG.md` (Ajouté, Modifié, Corrigé ou Supprimé)
 - La ligne cite l'issue (`#XX`) et l'item du registre (`DEBT-XX`) s'il y en a un

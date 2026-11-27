@@ -78,6 +78,8 @@ Les mesures de départ ont été prises sur le commit `4ff8704` (le projet tel q
 
 Pour la complexité : c'est le nombre de chemins possibles dans une fonction, chaque `if`, `&&` ou `?` en rajoute un. On a pris 10 comme limite parce que c'est la valeur par défaut d'ESLint, au-delà ça devient vraiment dur à tester.
 
+Remarque : en relançant `npm audit` le 27/11/2026 sur le même commit de départ, on trouve 31 vulnérabilités au lieu de 36. La base de données d'npm évolue, donc un chiffre d'audit n'a de sens qu'avec sa date.
+
 On a fixé la version de jscpd dans le script (`jscpd@4`). En testant, on s'est rendu compte qu'avec la dernière version on trouvait 6 copies au lieu de 9 sur le même code. Si l'outil change, les chiffres changent et on ne peut plus comparer avant/après, donc on garde toujours la même version.
 
 ---
@@ -95,7 +97,7 @@ Pour l'effort on a fait simple : petit = quelques heures, moyen = à peu près u
 | DEBT-05 | `App.jsx` (`loadSkills`, `loadTheme`, `loadStats`, `getProfileStats`) | Le même code de lecture de sauvegarde est copié 4 fois | Si on change le format il faut penser à modifier 4 endroits | Moyen | Petit | Moyenne | Corrigé (issue #11) |
 | DEBT-06 | `App.jsx`, l.491, 652, 834, 854 et 1481 | Le bloc "ajouter 1 à une stat puis vérifier les succès" est copié 5 fois | Facile d'en oublier un | Moyen | Petit | Moyenne | Ouvert |
 | DEBT-07 | `App.jsx`, fonctions `load…` et micro (l.1043) | Au premier lancement, l'absence de sauvegarde est traitée comme une erreur (on voit "Failed to parse theme/stats" dans la console). Et quand le micro plante, le joueur n'est pas prévenu | Console polluée, et le joueur ne comprend pas ce qui se passe | Moyen | Petit | Moyenne | Corrigé : la console est propre au premier lancement (issue #11), et les erreurs du micro sont affichées au joueur (issue #16) |
-| DEBT-08 | `App.jsx` | Le son, la date et le hasard sont appelés directement dans la logique | Impossible d'avoir des tests fiables | Moyen | Moyen | Haute | Ouvert |
+| DEBT-08 | `App.jsx` | Le son, la date et le hasard sont appelés directement dans la logique | Impossible d'avoir des tests fiables | Moyen | Moyen | Haute | Corrigé en partie (issue #12) : le hasard de gameUtils et la date de connexion sont injectés. Le son sera sorti avec la #13. Le hasard purement visuel (PhantomEvent, mélange des cartes, couleurs de l'axolotl, aura, position des dégâts) reste en dette résiduelle : il ne change pas les règles du jeu |
 | DEBT-09 | `App.jsx` | Des nombres sans nom un peu partout : un boss tous les 20 niveaux, 7 difficultés, 10 cœurs | On doit deviner les règles du jeu en lisant le code | Faible | Petit | Basse | Ouvert |
 | DEBT-10 | `App.jsx` et textes des quêtes | Le thème "minecraft" et des noms Minecraft sont écrits en dur (Netherite, "redstone circuits" dans la quête de maths) | Bloque la feature Thèmes | Moyen | Petit | Moyenne | Ouvert |
 | DEBT-11 | Tout l'affichage | Les textes sont en anglais directement dans le code ("Level Up!", "YOU DIED"…) et le micro est réglé en en-US | Bloque la feature Traduction | Moyen | Moyen | Moyenne | Ouvert |
@@ -111,6 +113,7 @@ Pour l'effort on a fait simple : petit = quelques heures, moyen = à peu près u
 | DEBT-21 | `App.jsx`, `loadSkills` | Si une sauvegarde contient des stats mais pas de compétences, un nombre s'affiche en `NaN` (React le signale dans le test DEBT-03). Trouvé pendant l'issue #11 | Affichage cassé pour une sauvegarde incomplète | Faible | Petit | Basse | Ouvert (à traiter avec la refacto de `loadSkills`) |
 | DEBT-22 | `.github/workflows/` | GitHub Actions n'est pas disponible sur l'organisation Epitech : la CI tourne sur un mirror privé de Khaled (ADR 002) | Si le mirror n'est plus synchronisé, les PR ne sont plus vérifiées | Moyen | Petit | Moyenne | Accepté (ADR 002) |
 | DEBT-23 | `.nvmrc`, `.github/workflows/ci.yml` | Le projet dit Node 20, mais vitest 5 demande Node 22. Avec Node 20, quand un test échoue, l'erreur est cachée par un crash (`Map.groupBy is not a function`) | On ne voit plus pourquoi un test échoue | Moyen | Petit | Haute | Ouvert |
+| DEBT-24 | `achievementUtils.js`, `dateDuJour` | La date du jour est calculée en heure UTC (`toISOString`). En France, entre minuit et 1 h (2 h en été), une connexion est comptée pour la veille. Trouvé pendant l'issue #12 | Les jours de connexion peuvent être faux pour un joueur qui joue tard | Faible | Petit | Basse | Ouvert (facile à tester maintenant que la date est injectée) |
 
 ---
 
@@ -121,8 +124,8 @@ On a classé chaque problème selon son impact (à quel point c'est grave) et sa
 | | Probabilité faible | Probabilité moyenne | Probabilité forte |
 |---|---|---|---|
 | Impact fort | DEBT-04 | DEBT-03, DEBT-16 | DEBT-01, DEBT-02, DEBT-13, DEBT-18 |
-| Impact moyen | DEBT-15, DEBT-22 | DEBT-05, DEBT-06, DEBT-07, DEBT-14, DEBT-17 | DEBT-08, DEBT-10, DEBT-11 |
-| Impact faible | DEBT-19 | DEBT-12, DEBT-20, DEBT-21 | DEBT-09 |
+| Impact moyen | DEBT-15, DEBT-22 | DEBT-05, DEBT-06, DEBT-07, DEBT-14, DEBT-17, DEBT-23 | DEBT-08, DEBT-10, DEBT-11 |
+| Impact faible | DEBT-19, DEBT-24 | DEBT-12, DEBT-20, DEBT-21 | DEBT-09 |
 
 L'idée c'est de commencer par la case en haut à droite.
 
@@ -152,10 +155,13 @@ L'idée c'est de commencer par la case en haut à droite.
 |---|---|---|---|---|
 | Projet reçu (`4ff8704`) | 0 % / 0 % | 14 (pire : 107) | 5,95 % (9 copies) | 1 492 |
 | Après l'issue #11 | 55,62 % / 51,42 % | 14 | 2,02 % (6 copies) | 1 652 |
+| Après les issues #12 et #16 | 57,69 % / 54,06 % | 14 | 1,65 % (5 copies) | 1 635 |
 
 PR qui ont fait bouger ces chiffres :
 - #10 : suppression du code mort (DEBT-19), la duplication passe de 5,95 % à 1,69 %
 - #5 : Prettier, `App.jsx` gagne des lignes car les longues lignes sont coupées (le seuil de couverture des lignes passe de 57 à 55, voir ADR 004)
 - #11 : module de sauvegarde (DEBT-05, DEBT-07), un clone en plus dans les tests, regroupé dans la #12
+- #16 (Gaspard) : module du micro testé à 100 % (DEBT-13, DEBT-07, DEBT-12), la complexité de `SkillCard` passe de 107 à 110
+- #12 : hasard et date injectés (DEBT-08 en partie), préparation des tests regroupée, le clone des tests disparaît
 
 Ce qu'on en retient : la couverture est passée de 0 à 55 % et la duplication a été divisée par 3. La complexité n'a pas encore bougé : c'est l'objet des issues #12 à #15.
