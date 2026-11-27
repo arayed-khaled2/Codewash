@@ -63,6 +63,17 @@ import {
     addUniqueToArray,
     isAchievementUnlocked,
 } from './utils/achievementUtils';
+import {
+    CLES,
+    lireJSON,
+    ecrireJSON,
+    lireProfilActif,
+    lireSauvegardeProfil,
+    lireBordure,
+    lireCouleurBordure,
+    NOMS_PAR_DEFAUT,
+    STATUT_PARENTAL_PAR_DEFAUT,
+} from './services/storage';
 
 // Parent verification privilege constants
 const PARENT_PRIVILEGE_LEVEL = 200;
@@ -76,36 +87,12 @@ const MIC_OFF_TEXT = 'Mic Off';
 // Boss healing animation duration (ms)
 const BOSS_HEALING_ANIMATION_DURATION = 600;
 
-// DEBT-04 : lit une valeur JSON du localStorage sans jamais planter.
-// Si la clé n'existe pas ou si son contenu est illisible, on renvoie la valeur par défaut.
-const lireJSON = (cle, valeurParDefaut) => {
-    const texte = localStorage.getItem(cle);
-    if (!texte) return valeurParDefaut;
-    try {
-        return JSON.parse(texte);
-    } catch {
-        console.warn(`Sauvegarde illisible pour "${cle}", valeurs par défaut utilisées`);
-        return valeurParDefaut;
-    }
-};
-
-// DEBT-04 : lit le numéro du profil actif (1, 2 ou 3), sinon revient au profil 1
-const lireProfilActif = () => {
-    const profil = parseInt(localStorage.getItem('currentProfile_v1'), 10);
-    return [1, 2, 3].includes(profil) ? profil : 1;
-};
-
 const App = () => {
     const [currentProfile, setCurrentProfile] = useState(lireProfilActif);
-    const [profileNames, setProfileNames] = useState(() =>
-        lireJSON('heroProfileNames_v1', { 1: 'Player 1', 2: 'Player 2', 3: 'Player 3' }),
-    );
-    const [parentStatus, setParentStatus] = useState(() =>
-        lireJSON('heroParentStatus_v1', { 1: false, 2: false, 3: false }),
-    );
+    const [profileNames, setProfileNames] = useState(() => lireJSON(CLES.nomsProfils, NOMS_PAR_DEFAUT));
+    const [parentStatus, setParentStatus] = useState(() => lireJSON(CLES.statutParental, STATUT_PARENTAL_PAR_DEFAUT));
     const [playerHealth, setPlayerHealth] = useState(10);
 
-    const getStorageKey = (profileId) => `heroSkills_v23_p${profileId}`;
     const loadSkills = (profileId) => {
         const initial = {};
         // Initialize each skill with level, xp, currentMob, difficulty (1-7), earnedBadges array,
@@ -138,12 +125,10 @@ const App = () => {
                 currentBossAura: getRandomAura(), // Aura for boss encounters
             };
         });
-        let saved = localStorage.getItem(getStorageKey(profileId));
-        if (!saved && profileId === 1) saved = localStorage.getItem('heroSkills_v23');
+        const saved = lireSauvegardeProfil(profileId);
         try {
             if (saved) {
-                const parsed = JSON.parse(saved);
-                const data = parsed.skills || parsed;
+                const data = saved.skills || saved;
                 Object.keys(data).forEach((key) => {
                     initial[key] = { ...initial[key], ...data[key] };
                     // Ensure difficulty exists (backward compatibility)
@@ -222,34 +207,12 @@ const App = () => {
         }
         return initial;
     };
-    const loadTheme = (profileId) => {
-        let saved = localStorage.getItem(getStorageKey(profileId));
-        if (!saved && profileId === 1) {
-            saved = localStorage.getItem('heroSkills_v23');
-        }
-        try {
-            return JSON.parse(saved).theme || 'minecraft';
-        } catch (e) {
-            console.warn('Failed to parse theme:', e);
-        }
-        return 'minecraft';
-    };
+    const loadTheme = (profileId) => lireSauvegardeProfil(profileId)?.theme || 'minecraft';
 
     const loadStats = (profileId) => {
-        let saved = localStorage.getItem(getStorageKey(profileId));
-        if (!saved && profileId === 1) {
-            saved = localStorage.getItem('heroSkills_v23');
-        }
-        try {
-            const data = JSON.parse(saved);
-            if (data.stats) {
-                // Merge with default stats to ensure all fields exist
-                return { ...getDefaultStats(), ...data.stats };
-            }
-        } catch (e) {
-            console.warn('Failed to parse stats:', e);
-        }
-        return getDefaultStats();
+        const saved = lireSauvegardeProfil(profileId);
+        // Fusion avec les stats par défaut pour que tous les champs existent
+        return saved?.stats ? { ...getDefaultStats(), ...saved.stats } : getDefaultStats();
     };
 
     const getProfileStats = (id, liveSkills = null) => {
@@ -271,12 +234,9 @@ const App = () => {
             return { totalLevel, highestLevel, skills: liveSkills, theme: activeTheme };
         }
 
-        const key = getStorageKey(id);
-        let saved = localStorage.getItem(key);
-        if (!saved && id === 1) saved = localStorage.getItem('heroSkills_v23');
-        if (!saved) return null;
+        const data = lireSauvegardeProfil(id);
+        if (!data) return null;
         try {
-            const data = JSON.parse(saved);
             const skillsData = data.skills || data;
             const theme = data.theme || 'minecraft';
             let totalLevel = 0;
@@ -326,27 +286,21 @@ const App = () => {
     const bgmManager = useRef(getBGMManager());
 
     // Cosmetics state
-    const [selectedBorder, setSelectedBorder] = useState(() => {
-        const saved = localStorage.getItem(`borderEffect_p${currentProfile}`);
-        return saved || 'solid';
-    });
-    const [borderColor, setBorderColor] = useState(() => {
-        const saved = localStorage.getItem(`borderColor_p${currentProfile}`);
-        return saved || '#FFD700';
-    });
+    const [selectedBorder, setSelectedBorder] = useState(() => lireBordure(currentProfile));
+    const [borderColor, setBorderColor] = useState(() => lireCouleurBordure(currentProfile));
 
     useEffect(() => {
         const dataToSave = { skills: skills, theme: activeTheme, stats: stats };
-        localStorage.setItem(getStorageKey(currentProfile), JSON.stringify(dataToSave));
-        localStorage.setItem('currentProfile_v1', currentProfile);
-        localStorage.setItem('heroProfileNames_v1', JSON.stringify(profileNames));
-        localStorage.setItem('heroParentStatus_v1', JSON.stringify(parentStatus));
+        ecrireJSON(CLES.sauvegardeProfil(currentProfile), dataToSave);
+        localStorage.setItem(CLES.profilActif, currentProfile);
+        ecrireJSON(CLES.nomsProfils, profileNames);
+        ecrireJSON(CLES.statutParental, parentStatus);
     }, [skills, currentProfile, activeTheme, profileNames, parentStatus, stats]);
 
     // Save cosmetics preferences
     useEffect(() => {
-        localStorage.setItem(`borderEffect_p${currentProfile}`, selectedBorder);
-        localStorage.setItem(`borderColor_p${currentProfile}`, borderColor);
+        localStorage.setItem(CLES.bordure(currentProfile), selectedBorder);
+        localStorage.setItem(CLES.couleurBordure(currentProfile), borderColor);
     }, [selectedBorder, borderColor, currentProfile]);
 
     // Calculate unlocked borders based on earned badges (memoized)
@@ -1002,8 +956,8 @@ const App = () => {
         // DEBT-03 : recharger aussi les stats et les cosmétiques du nouveau profil,
         // sinon ceux de l'ancien profil sont sauvegardés dans le nouveau
         setStats(loadStats(newId));
-        setSelectedBorder(localStorage.getItem(`borderEffect_p${newId}`) || 'solid');
-        setBorderColor(localStorage.getItem(`borderColor_p${newId}`) || '#FFD700');
+        setSelectedBorder(lireBordure(newId));
+        setBorderColor(lireCouleurBordure(newId));
         setCurrentProfile(newId);
     };
 
@@ -1039,24 +993,18 @@ const App = () => {
     };
     const handleReset = () => {
         // Remove skills data for current profile
-        localStorage.removeItem(getStorageKey(currentProfile));
-        if (currentProfile === 1) localStorage.removeItem('heroSkills_v23');
+        localStorage.removeItem(CLES.sauvegardeProfil(currentProfile));
+        if (currentProfile === 1) localStorage.removeItem(CLES.ancienneSauvegarde);
 
-        // Update parent status in localStorage directly
-        const currentParentStatus = localStorage.getItem('heroParentStatus_v1');
-        const parentStatusObj = currentParentStatus
-            ? JSON.parse(currentParentStatus)
-            : { 1: false, 2: false, 3: false };
+        // Remet le statut parental du profil à "non vérifié"
+        const parentStatusObj = lireJSON(CLES.statutParental, STATUT_PARENTAL_PAR_DEFAUT);
         parentStatusObj[currentProfile] = false;
-        localStorage.setItem('heroParentStatus_v1', JSON.stringify(parentStatusObj));
+        ecrireJSON(CLES.statutParental, parentStatusObj);
 
-        // Update profile name in localStorage directly
-        const currentProfileNames = localStorage.getItem('heroProfileNames_v1');
-        const profileNamesObj = currentProfileNames
-            ? JSON.parse(currentProfileNames)
-            : { 1: 'Player 1', 2: 'Player 2', 3: 'Player 3' };
+        // Remet le nom par défaut du profil
+        const profileNamesObj = lireJSON(CLES.nomsProfils, NOMS_PAR_DEFAUT);
         profileNamesObj[currentProfile] = `Player ${currentProfile}`;
-        localStorage.setItem('heroProfileNames_v1', JSON.stringify(profileNamesObj));
+        ecrireJSON(CLES.nomsProfils, profileNamesObj);
 
         window.location.reload();
     };
