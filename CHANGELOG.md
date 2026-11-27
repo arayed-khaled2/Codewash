@@ -25,6 +25,7 @@ Au moment d'un tag de version (`git tag vX.Y`), la section **Non publié** devie
 - Mesure de la taille du build du projet reçu (`docs/metrics/before-build.txt`), base pour la feature Performance (#12)
 - Scripts d'installation `scripts/setup.sh` (Linux, macOS, WSL) et `scripts/setup.ps1` (Windows), et commande `npm run check` qui fait les mêmes vérifications que la CI (#26)
 - Tests de caractérisation de la montée de niveau et de la mort, et 17 tests de la logique du combat (#13)
+- `docs/ARCHITECTURE.md` (vue d'ensemble et schémas) et `docs/RUNBOOK.md` (que faire quand ça casse) (#21)
 
 ### Modifié
 - La sauvegarde passe par un seul module `src/services/storage.js`, testé à 100 % (DEBT-05, #11)
