@@ -23,7 +23,7 @@ Graphe généré avec `npx madge --image docs/graph.svg src/main.jsx`.
 Ce qu'on en retient :
 - presque tout passe par `App.jsx`, il importe quasiment tous les autres fichiers
 - `SkillCard.jsx` gère l'affichage de tous les mini-jeux
-- `MenuDrawer_old.jsx` n'est importé nulle part, c'est du code mort
+- `MenuDrawer_old.jsx` n'était importé nulle part, c'était du code mort (supprimé dans l'issue #10)
 - pas de dépendance circulaire, au moins ça
 
 ### Où sont les données
@@ -47,7 +47,7 @@ Ce qui n'est pas sauvegardé : la vie du joueur, le combat en cours, les menus o
 
 | Quoi | Où on l'a trouvé |
 |---|---|
-| Sauvegarde | `localStorage` est lu et écrit directement à plusieurs endroits de `App.jsx` |
+| Sauvegarde | au départ, `localStorage` était lu et écrit directement à plusieurs endroits de `App.jsx`. Depuis l'issue #11, tout passe par `src/services/storage.js` |
 | Son | appels directs à `soundManager` (`playClick()`, `playLevelUp()`, etc.) |
 | Micro | `webkitSpeechRecognition`, qui envoie la voix aux serveurs de Google |
 | Date | `new Date()` pour compter les jours de connexion |
@@ -90,11 +90,11 @@ Pour l'effort on a fait simple : petit = quelques heures, moyen = à peu près u
 |---|---|---|---|---|---|---|---|
 | DEBT-01 | `App.jsx` | Le fichier fait 1 492 lignes et s'occupe de tout : données, règles du jeu, son, micro, affichage | Très dur à lire et à tester | Élevé | Gros | Haute | Ouvert |
 | DEBT-02 | `App.jsx`, `handleSuccessHit` (l.444) | Une seule fonction de 360 lignes qui gère les dégâts, l'XP, les niveaux, les badges et les sons | Le cœur du jeu n'est pas testable en l'état | Élevé | Gros | Haute | Ouvert |
-| DEBT-03 | `App.jsx`, `handleSwitchProfile` (l.925) | Bug : quand on change de profil, les stats et la bordure de l'ancien profil sont gardées et sauvegardées dans le nouveau | Les sauvegardes se mélangent entre profils | Élevé | Petit | Haute | Ouvert |
-| DEBT-04 | `App.jsx`, l.50 à 52 | Bug : si la sauvegarde est corrompue, `JSON.parse` plante et on a un écran blanc | Le jeu ne se lance plus du tout | Élevé | Petit | Haute | Ouvert |
-| DEBT-05 | `App.jsx` (`loadSkills`, `loadTheme`, `loadStats`, `getProfileStats`) | Le même code de lecture de sauvegarde est copié 4 fois | Si on change le format il faut penser à modifier 4 endroits | Moyen | Petit | Moyenne | Ouvert |
+| DEBT-03 | `App.jsx`, `handleSwitchProfile` (l.925) | Bug : quand on change de profil, les stats et la bordure de l'ancien profil sont gardées et sauvegardées dans le nouveau | Les sauvegardes se mélangent entre profils | Élevé | Petit | Haute | Corrigé (issue #8) |
+| DEBT-04 | `App.jsx`, l.50 à 52 | Bug : si la sauvegarde est corrompue, `JSON.parse` plante et on a un écran blanc | Le jeu ne se lance plus du tout | Élevé | Petit | Haute | Corrigé (issue #9) |
+| DEBT-05 | `App.jsx` (`loadSkills`, `loadTheme`, `loadStats`, `getProfileStats`) | Le même code de lecture de sauvegarde est copié 4 fois | Si on change le format il faut penser à modifier 4 endroits | Moyen | Petit | Moyenne | Corrigé (issue #11) |
 | DEBT-06 | `App.jsx`, l.491, 652, 834, 854 et 1481 | Le bloc "ajouter 1 à une stat puis vérifier les succès" est copié 5 fois | Facile d'en oublier un | Moyen | Petit | Moyenne | Ouvert |
-| DEBT-07 | `App.jsx`, fonctions `load…` et micro (l.1043) | Au premier lancement, l'absence de sauvegarde est traitée comme une erreur (on voit "Failed to parse theme/stats" dans la console). Et quand le micro plante, le joueur n'est pas prévenu | Console polluée, et le joueur ne comprend pas ce qui se passe | Moyen | Petit | Moyenne | En partie (#16) : erreurs du micro affichées, reste les warnings du 1er lancement |
+| DEBT-07 | `App.jsx`, fonctions `load…` et micro (l.1043) | Au premier lancement, l'absence de sauvegarde est traitée comme une erreur (on voit "Failed to parse theme/stats" dans la console). Et quand le micro plante, le joueur n'est pas prévenu | Console polluée, et le joueur ne comprend pas ce qui se passe | Moyen | Petit | Moyenne | Corrigé : la console est propre au premier lancement (issue #11), et les erreurs du micro sont affichées au joueur (issue #16) |
 | DEBT-08 | `App.jsx` | Le son, la date et le hasard sont appelés directement dans la logique | Impossible d'avoir des tests fiables | Moyen | Moyen | Haute | Ouvert |
 | DEBT-09 | `App.jsx` | Des nombres sans nom un peu partout : un boss tous les 20 niveaux, 7 difficultés, 10 cœurs | On doit deviner les règles du jeu en lisant le code | Faible | Petit | Basse | Ouvert |
 | DEBT-10 | `App.jsx` et textes des quêtes | Le thème "minecraft" et des noms Minecraft sont écrits en dur (Netherite, "redstone circuits" dans la quête de maths) | Bloque la feature Thèmes | Moyen | Petit | Moyenne | Ouvert |
@@ -104,11 +104,13 @@ Pour l'effort on a fait simple : petit = quelques heures, moyen = à peu près u
 | DEBT-14 | Jeu de calcul (`SkillCard.jsx` l.581) | Le nombre de cases affichées donne le nombre de chiffres de la réponse, ce qui aide l'enfant. Et tout l'affichage du jeu tient sur une seule ligne de code | Indice involontaire, et code très dur à modifier | Moyen | Moyen | Moyenne | Ouvert |
 | DEBT-15 | `SkillCard.jsx` l.605 | Il y a un bouton "Skip / Manual Success" visible qui permet de gagner sans répondre | N'importe qui peut tricher | Moyen | Petit | Moyenne | Ouvert |
 | DEBT-16 | `package.json` | 36 vulnérabilités d'après `npm audit`. La critique vient de `tar@7.5.13`, qui est une dépendance d'`electron-builder` (on l'a vérifié avec `npm ls tar`, voir `metrics/npm-ls-tar.txt`). Il ne sert qu'à construire le .exe | Le risque concerne la machine qui build, pas les joueurs | Moyen | Petit | Moyenne | Ouvert |
-| DEBT-17 | `.github/workflows/build-exe.yml` | La CI qu'on a reçue échoue dès le premier push, et en plus elle crée une nouvelle release GitHub à chaque push sur main | CI rouge et des releases inutiles | Moyen | Petit | Moyenne | Ouvert |
+| DEBT-17 | `.github/workflows/build-exe.yml` | La CI qu'on a reçue échoue dès le premier push, et en plus elle crée une nouvelle release GitHub à chaque push sur main | CI rouge et des releases inutiles | Moyen | Petit | Moyenne | Corrigé : le .exe n'est construit que sur un tag `v*` ou à la main (ADR 005) |
 | DEBT-18 | `SkillCard.jsx` (l.65) | Une seule fonction affiche tous les mini-jeux, avec une complexité de 107 (de loin la pire du projet) | Toucher un mini-jeu risque d'en casser un autre | Élevé | Gros | Haute | Ouvert |
-| DEBT-19 | `MenuDrawer_old.jsx` | Ancienne version de `MenuDrawer.jsx` qui n'est plus utilisée. Elle représente 4 des 9 copies trouvées par jscpd | Code mort qui fausse les mesures de duplication | Faible | Petit | Basse | Ouvert |
+| DEBT-19 | `MenuDrawer_old.jsx` | Ancienne version de `MenuDrawer.jsx` qui n'est plus utilisée. Elle représente 4 des 9 copies trouvées par jscpd | Code mort qui fausse les mesures de duplication | Faible | Petit | Basse | Corrigé (issue #10) : duplication passée de 5,92 % à 1,69 % |
 | DEBT-20 | `CosmeticsDrawer.jsx`, `ResetModal.jsx` et `ParentalVerificationModal.jsx` | Des morceaux d'affichage copiés-collés | Il faut faire la même modif à plusieurs endroits | Faible | Petit | Basse | Ouvert |
-| DEBT-21 | `.nvmrc`, `.github/workflows/ci.yml` | Le projet dit Node 20, mais vitest 5 demande Node 22. Avec Node 20, quand un test échoue, l erreur est cachée par un crash (`Map.groupBy is not a function`) | On ne voit plus pourquoi un test échoue | Moyen | Petit | Haute | Ouvert |
+| DEBT-21 | `App.jsx`, `loadSkills` | Si une sauvegarde contient des stats mais pas de compétences, un nombre s'affiche en `NaN` (React le signale dans le test DEBT-03). Trouvé pendant l'issue #11 | Affichage cassé pour une sauvegarde incomplète | Faible | Petit | Basse | Ouvert (à traiter avec la refacto de `loadSkills`) |
+| DEBT-22 | `.github/workflows/` | GitHub Actions n'est pas disponible sur l'organisation Epitech : la CI tourne sur un mirror privé de Khaled (ADR 002) | Si le mirror n'est plus synchronisé, les PR ne sont plus vérifiées | Moyen | Petit | Moyenne | Accepté (ADR 002) |
+| DEBT-23 | `.nvmrc`, `.github/workflows/ci.yml` | Le projet dit Node 20, mais vitest 5 demande Node 22. Avec Node 20, quand un test échoue, l'erreur est cachée par un crash (`Map.groupBy is not a function`) | On ne voit plus pourquoi un test échoue | Moyen | Petit | Haute | Ouvert |
 
 ---
 
@@ -119,8 +121,8 @@ On a classé chaque problème selon son impact (à quel point c'est grave) et sa
 | | Probabilité faible | Probabilité moyenne | Probabilité forte |
 |---|---|---|---|
 | Impact fort | DEBT-04 | DEBT-03, DEBT-16 | DEBT-01, DEBT-02, DEBT-13, DEBT-18 |
-| Impact moyen | DEBT-15 | DEBT-05, DEBT-06, DEBT-07, DEBT-14, DEBT-17 | DEBT-08, DEBT-10, DEBT-11 |
-| Impact faible | DEBT-19 | DEBT-12, DEBT-20 | DEBT-09 |
+| Impact moyen | DEBT-15, DEBT-22 | DEBT-05, DEBT-06, DEBT-07, DEBT-14, DEBT-17 | DEBT-08, DEBT-10, DEBT-11 |
+| Impact faible | DEBT-19 | DEBT-12, DEBT-20, DEBT-21 | DEBT-09 |
 
 L'idée c'est de commencer par la case en haut à droite.
 
@@ -128,14 +130,32 @@ L'idée c'est de commencer par la case en haut à droite.
 
 ## 5. Plan d'attaque
 
-1. **Mettre en place la CI et les tests.** La CI doit bloquer le merge si le lint, le build ou les tests échouent. Ensuite on écrit des tests qui figent le comportement actuel sur les cas importants : un coup réussi, une mauvaise réponse, une montée de niveau, le chargement d'une sauvegarde et le changement de profil. On commence par là parce que sans tests, on n'a aucun moyen de savoir si une refacto casse quelque chose.
+1. **Mettre en place la CI et les tests.** Fait (issues #4, #6, #7). La CI bloque le merge si le lint, le format, le build, les tests ou la couverture échouent. Les tests figent le comportement actuel : un coup réussi, une mauvaise réponse, le chargement d'une sauvegarde et le changement de profil. Reste à figer la montée de niveau, avant de découper `handleSuccessHit`.
 
-2. **Corriger ce qui est rapide.** DEBT-03 et DEBT-04 (les deux bugs de sauvegarde), supprimer `MenuDrawer_old.jsx` (DEBT-19) et réparer l'ancienne CI (DEBT-17). Ça demande peu de temps pour un vrai gain.
+2. **Corriger ce qui est rapide.** Fait. DEBT-03 (#8), DEBT-04 (#9), DEBT-19 (#10) et DEBT-17.
 
-3. **Regrouper la sauvegarde dans un seul fichier** (DEBT-05 et DEBT-07). Ça enlève les copies et ça permet de tester la sauvegarde toute seule.
+3. **Regrouper la sauvegarde dans un seul fichier** (DEBT-05 et DEBT-07).Fait (#11). La sauvegarde passe par `src/services/storage.js`, testé à 100 %.
 
-4. **Sortir le son, la date et le hasard de la logique du jeu**, puis découper `handleSuccessHit` et `SkillCard` (DEBT-08, 02, 06 et 18). C'est le gros morceau, mais il faut que ce soit fait avant d'ajouter le quiz (New game), sinon on va empiler du code sur quelque chose de fragile.
+4. **Sortir le son, la date et le hasard de la logique du jeu**, puis découper `handleSuccessHit` et `SkillCard` (DEBT-08, 02, 06 et 18). C'est le gros morceau, mais il faut que ce soit fait avant d'ajouter le quiz (New game), sinon on va empiler du code sur quelque chose de fragile. En cours : issues #12 à #15.
 
 5. **Sortir les textes et le thème du code** (DEBT-10 et DEBT-11), pour pouvoir faire les features Traduction et Thèmes proprement.
 
 6. **Mettre à jour les dépendances** (DEBT-16) en dernier. `npm audit fix` peut casser le build, mais à ce moment-là la CI nous préviendra.
+
+---
+
+## 6. Suivi des mesures
+
+À chaque PR qui touche au code, on relance `./scripts/measure.sh` et `npm run test:coverage`, puis on ajoute une ligne au tableau.
+
+| Quand | Couverture (lignes / branches) | Fonctions trop complexes (> 10) | Duplication | Lignes de `App.jsx` |
+|---|---|---|---|---|
+| Projet reçu (`4ff8704`) | 0 % / 0 % | 14 (pire : 107) | 5,95 % (9 copies) | 1 492 |
+| Après l'issue #11 | 55,62 % / 51,42 % | 14 | 2,02 % (6 copies) | 1 652 |
+
+PR qui ont fait bouger ces chiffres :
+- #10 : suppression du code mort (DEBT-19), la duplication passe de 5,95 % à 1,69 %
+- #5 : Prettier, `App.jsx` gagne des lignes car les longues lignes sont coupées (le seuil de couverture des lignes passe de 57 à 55, voir ADR 004)
+- #11 : module de sauvegarde (DEBT-05, DEBT-07), un clone en plus dans les tests, regroupé dans la #12
+
+Ce qu'on en retient : la couverture est passée de 0 à 55 % et la duplication a été divisée par 3. La complexité n'a pas encore bougé : c'est l'objet des issues #12 à #15.
