@@ -23,11 +23,14 @@ Au moment d'un tag de version (`git tag vX.Y`), la section **Non publié** devie
 - Module `src/utils/speechRecognition.js`, testé à 100 % (#16)
 - Module `src/utils/hasard.js` (choisirAuHasard, entierEntre), testé à 100 % (DEBT-08, #12)
 - Mesure de la taille du build du projet reçu (`docs/metrics/before-build.txt`), base pour la feature Performance (#12)
+- Scripts d'installation `scripts/setup.sh` (Linux, macOS, WSL) et `scripts/setup.ps1` (Windows), et commande `npm run check` qui fait les mêmes vérifications que la CI (#26)
 
 ### Modifié
 - La sauvegarde passe par un seul module `src/services/storage.js`, testé à 100 % (DEBT-05, #11)
 - Le hasard et la date de connexion sont injectés dans la logique du jeu, qui devient testable (DEBT-08, #12)
 - La préparation commune des tests d'App est regroupée dans `preparerLeJeu.js` (#12)
+- README réécrit : démarrage rapide, commandes, dépannage (#26)
+- Node 22 partout (`.nvmrc`, CI, `engines` dans `package.json`) (DEBT-23, #26)
 - Le `.exe` Windows n'est plus construit à chaque push, seulement sur un tag `v*` ou à la main (DEBT-17, ADR 005)
 - `docs/MICROPHONE_FEATURE.md` corrigé : le micro ne marche pas dans la version .exe (DEBT-13, #16)
 
