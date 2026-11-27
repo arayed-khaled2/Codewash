@@ -15,18 +15,27 @@ Au moment d'un tag de version (`git tag vX.Y`), la section **Non publié** devie
 - Seuils de couverture qui bloquent la CI s'ils ne sont pas atteints, et qu'on remonte à chaque série de tests (ADR 004)
 - Prettier pour formater le code (`npm run format`, `npm run format:check`) (#5)
 - Règle ESLint `complexity` pour suivre les fonctions trop complexes
-- Registre de dette technique `docs/DEBT.md` : carte du code, items DEBT-01 à DEBT-21, mesures de départ, matrice de risque et plan
+- Registre de dette technique `docs/DEBT.md` : carte du code, items DEBT-01 à DEBT-24, mesures de départ, matrice de risque et plan
 - Script `scripts/measure.sh` qui refait toutes les mesures (complexité, duplication, vulnérabilités, taille des fichiers, graphe)
 - Décisions d'architecture (ADR 001 à 005) dans `docs/adr/`
 - `CONTRIBUTING.md` : organisation, format des commits, relecture et CI
 - Ce `CHANGELOG.md` (#29)
 - Module `src/utils/speechRecognition.js`, testé à 100 % (#16)
+- Module `src/utils/hasard.js` (choisirAuHasard, entierEntre), testé à 100 % (DEBT-08, #12)
+- Mesure de la taille du build du projet reçu (`docs/metrics/before-build.txt`), base pour la feature Performance (#12)
+- Scripts d'installation `scripts/setup.sh` (Linux, macOS, WSL) et `scripts/setup.ps1` (Windows), et commande `npm run check` qui fait les mêmes vérifications que la CI (#26)
 
 ### Modifié
+- La sauvegarde passe par un seul module `src/services/storage.js`, testé à 100 % (DEBT-05, #11)
+- Le hasard et la date de connexion sont injectés dans la logique du jeu, qui devient testable (DEBT-08, #12)
+- La préparation commune des tests d'App est regroupée dans `preparerLeJeu.js` (#12)
+- README réécrit : démarrage rapide, commandes, dépannage (#26)
+- Node 22 partout (`.nvmrc`, CI, `engines` dans `package.json`) (DEBT-23, #26)
 - Le `.exe` Windows n'est plus construit à chaque push, seulement sur un tag `v*` ou à la main (DEBT-17, ADR 005)
 - `docs/MICROPHONE_FEATURE.md` corrigé : le micro ne marche pas dans la version .exe (DEBT-13, #16)
 
 ### Corrigé
+- Le premier lancement n'affiche plus de fausses erreurs de sauvegarde dans la console (DEBT-07, #11)
 - Changer de profil ne mélange plus les stats et la bordure entre les profils (DEBT-03, #8)
 - Une sauvegarde corrompue ne donne plus un écran blanc : le jeu repart avec les valeurs par défaut (DEBT-04, #9)
 - Les erreurs du micro (réseau, permission refusée, pas de micro, navigateur non compatible) sont affichées au joueur au lieu d'être silencieuses (DEBT-13, DEBT-07, #16)
@@ -34,7 +43,7 @@ Au moment d'un tag de version (`git tag vX.Y`), la section **Non publié** devie
 - Le micro ne redémarre plus en boucle après une erreur grave (#16)
 
 ### Supprimé
-- `MenuDrawer_old.jsx`, du code mort jamais importé (DEBT-19)
+- `MenuDrawer_old.jsx`, du code mort jamais importé (DEBT-19, #10)
 - Les `console.log` de debug du micro (DEBT-12, #16)
 
 ## [0.0.0] - Version reçue

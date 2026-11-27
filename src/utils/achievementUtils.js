@@ -182,12 +182,20 @@ export const addUniqueToArray = (arr, value) => {
 };
 
 /**
+ * Date du jour au format AAAA-MM-JJ (issue #12, DEBT-08)
+ * @param {Date} maintenant - la date à utiliser (la vraie date par défaut, une fausse dans les tests)
+ * @returns {string}
+ */
+export const dateDuJour = (maintenant = new Date()) => maintenant.toISOString().split('T')[0];
+
+/**
  * Record a login date (only once per day)
  * @param {array} loginDates - Array of date strings
+ * @param {Date} maintenant - la date à utiliser (la vraie date par défaut)
  * @returns {array} - Updated login dates
  */
-export const recordLoginDate = (loginDates) => {
-    const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD format
+export const recordLoginDate = (loginDates, maintenant = new Date()) => {
+    const today = dateDuJour(maintenant);
     if (!loginDates.includes(today)) {
         return [...loginDates, today];
     }
