@@ -10,7 +10,9 @@ The Reading Skill Card in Level-Up RPG uses the Web Speech API to enable voice-b
 In the browser build, the game uses the standard `webkitSpeechRecognition` API available in Chromium-based browsers (Chrome, Edge, Opera, etc.).
 
 ### Portable .exe (Electron) Build
-The portable .exe build uses Electron, which includes a Chromium engine. The Web Speech API is available in this environment and works the same way as in the browser.
+⚠️ **Ne marche pas.** `webkitSpeechRecognition` envoie la voix aux serveurs de Google, et ce service n'est pas disponible dans Electron ni dans Chromium sous Linux. On reçoit l'erreur `network` (DEBT-13).
+Depuis l'issue #16, le joueur voit le message « Voice service unreachable » au lieu d'un micro qui ne fait rien.
+Le jeu de lecture marche seulement dans **Chrome ou Edge** (`npm run dev`).
 
 ## User Experience
 
@@ -73,10 +75,14 @@ Fired when speech recognition ends:
 - Updates spoken text to "Mic Off" if not auto-restarting
 
 #### `onerror`
-Handles speech recognition errors:
-- `no-speech`: User didn't speak (non-fatal, continues listening)
-- `not-allowed`: Microphone permission denied (stops with error message)
-- Other errors: Logged for debugging
+Le message affiché vient de `getMicErrorMessage` (`src/utils/speechRecognition.js`) :
+- `no-speech`, `aborted` : rien à afficher, on continue d'écouter
+- `network` : « Voice service unreachable » (cas d'Electron, voir plus haut)
+- `not-allowed`, `service-not-allowed` : « Mic permission denied »
+- `audio-capture` : « No microphone found »
+- autre : « Mic error. Tap to retry. »
+
+Après une de ces erreurs, le micro ne redémarre pas tout seul. Le message s'affiche en orange sous le mot à lire.
 
 #### `onresult`
 Processes recognized speech:
@@ -88,15 +94,7 @@ Processes recognized speech:
 ## Debugging
 
 ### Console Logging
-All speech recognition events are logged to the browser console with the `[Speech Recognition]` or `[Mic Toggle]` prefix:
-
-```
-[Speech Recognition] Initializing for skill: reading
-[Speech Recognition] Start command issued
-[Speech Recognition] Started listening
-[Speech Recognition] Recognized text: HELLO
-[Speech Recognition] Correct answer!
-```
+Les `console.log` de debug ont été supprimés (DEBT-12). Les erreurs sont maintenant affichées au joueur.
 
 ### Common Issues and Solutions
 
@@ -141,7 +139,7 @@ The main Electron process (`electron/main.cjs`) uses:
 These security settings do not interfere with the Web Speech API, which is a standard browser API.
 
 ### Build Configuration
-No special build configuration is needed for microphone support. The feature works out-of-the-box in Electron apps using Chromium's built-in speech recognition.
+Voir plus haut : la reconnaissance vocale ne marche pas dans Electron (DEBT-13).
 
 ## Manual Testing Checklist
 

@@ -1,0 +1,42 @@
+# Changelog
+
+Toutes les modifications notables du projet sont listées ici.
+
+Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
+Chaque PR ajoute une ligne dans la section **Non publié**, avec son issue et l'item du registre de dette (`DEBT-XX`) si elle en corrige un.
+Au moment d'un tag de version (`git tag vX.Y`), la section **Non publié** devient la section de cette version.
+
+## [Non publié]
+
+### Ajouté
+- Suite de tests (Vitest) lancée avec une seule commande : `npm test` ou `npm run test:coverage`
+- Tests de caractérisation du combat (#6) et de la sauvegarde et des profils (#7), qui figent le comportement reçu
+- CI GitHub Actions sur chaque push et chaque PR : lint, format, build, tests et couverture (sur le mirror privé, voir ADR 002)
+- Seuils de couverture qui bloquent la CI s'ils ne sont pas atteints, et qu'on remonte à chaque série de tests (ADR 004)
+- Prettier pour formater le code (`npm run format`, `npm run format:check`) (#5)
+- Règle ESLint `complexity` pour suivre les fonctions trop complexes
+- Registre de dette technique `docs/DEBT.md` : carte du code, items DEBT-01 à DEBT-21, mesures de départ, matrice de risque et plan
+- Script `scripts/measure.sh` qui refait toutes les mesures (complexité, duplication, vulnérabilités, taille des fichiers, graphe)
+- Décisions d'architecture (ADR 001 à 005) dans `docs/adr/`
+- `CONTRIBUTING.md` : organisation, format des commits, relecture et CI
+- Ce `CHANGELOG.md` (#29)
+- Module `src/utils/speechRecognition.js`, testé à 100 % (#16)
+
+### Modifié
+- Le `.exe` Windows n'est plus construit à chaque push, seulement sur un tag `v*` ou à la main (DEBT-17, ADR 005)
+- `docs/MICROPHONE_FEATURE.md` corrigé : le micro ne marche pas dans la version .exe (DEBT-13, #16)
+
+### Corrigé
+- Changer de profil ne mélange plus les stats et la bordure entre les profils (DEBT-03, #8)
+- Une sauvegarde corrompue ne donne plus un écran blanc : le jeu repart avec les valeurs par défaut (DEBT-04, #9)
+- Les erreurs du micro (réseau, permission refusée, pas de micro, navigateur non compatible) sont affichées au joueur au lieu d'être silencieuses (DEBT-13, DEBT-07, #16)
+- Un message d'erreur du micro n'est plus compté comme une mauvaise réponse (#16)
+- Le micro ne redémarre plus en boucle après une erreur grave (#16)
+
+### Supprimé
+- `MenuDrawer_old.jsx`, du code mort jamais importé (DEBT-19)
+- Les `console.log` de debug du micro (DEBT-12, #16)
+
+## [0.0.0] - Version reçue
+
+Projet tel qu'on l'a reçu (commit `chore: import legacy project as received`) : jeu React + Vite + Electron, sans tests, sans CI de qualité. L'état de départ est décrit dans `docs/DEBT.md`.
