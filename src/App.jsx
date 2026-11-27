@@ -63,6 +63,14 @@ import {
     addUniqueToArray,
     isAchievementUnlocked,
 } from './utils/achievementUtils';
+import {
+    MIC_MESSAGES,
+    createSpeechRecognition,
+    getMicErrorMessage,
+    isCorrectReading,
+    isSpeechRecognitionAvailable,
+    normalizeTranscript,
+} from './utils/speechRecognition';
 
 // Parent verification privilege constants
 const PARENT_PRIVILEGE_LEVEL = 200;
@@ -309,6 +317,7 @@ const App = () => {
     const [isBugReportOpen, setIsBugReportOpen] = useState(false);
     const [isListening, setIsListening] = useState(false);
     const [spokenText, setSpokenText] = useState('');
+    const [micError, setMicError] = useState(null);
     const [damageNumbers, setDamageNumbers] = useState([]);
     const [selectedIndex, setSelectedIndex] = useState(0);
     const [isDragging, setIsDragging] = useState(false);
@@ -980,15 +989,16 @@ const App = () => {
         setChallengeData(generateChallenge(skill.challengeType, challengeDiff));
         playClick();
         startBGM(); // Start BGM on first battle (user interaction)
-        if (skill.challengeType === 'reading' && window.webkitSpeechRecognition) startVoiceListener(id);
+        // Plus de condition sur window.webkitSpeechRecognition : si le micro manque, le joueur voit un message
+        if (skill.challengeType === 'reading') startVoiceListener(id);
     };
 
     const endBattle = () => {
-        console.log('[Battle] Ending battle, cleaning up speech recognition');
         setBattlingSkillId(null);
         setBattleDifficulty(null);
         setChallengeData(null);
         stopVoiceRecognition();
+        setMicError(null);
         playClick();
     };
 
@@ -1061,14 +1071,13 @@ const App = () => {
         window.location.reload();
     };
 
-    // Helper function to stop and cleanup speech recognition
+    // Arrête le micro et remet l'affichage à zéro (fin de combat ou clic sur le bouton)
     const stopVoiceRecognition = () => {
         if (recognitionRef.current) {
             try {
                 recognitionRef.current.stop();
-                console.log('[Speech Recognition] Stopped');
-            } catch (error) {
-                console.warn('[Speech Recognition] Error stopping:', error);
+            } catch {
+                // le micro était déjà arrêté : rien à faire
             }
             recognitionRef.current = null;
         }
@@ -1076,41 +1085,40 @@ const App = () => {
         setSpokenText(MIC_OFF_TEXT);
     };
 
+    // DEBT-13 / DEBT-07 : chaque erreur du micro est maintenant affichée au joueur (micError)
     const startVoiceListener = (targetId) => {
-        if (!window.webkitSpeechRecognition) {
-            console.warn('[Speech Recognition] Web Speech API not available');
+        if (!isSpeechRecognitionAvailable()) {
+            setMicError(MIC_MESSAGES.unavailable);
             return;
         }
 
-        // If recognition already exists and is active, don't reinitialize
-        if (recognitionRef.current) {
-            console.log('[Speech Recognition] Already initialized, skipping');
-            return;
-        }
+        // Déjà en route : on ne recrée pas un deuxième micro
+        if (recognitionRef.current) return;
 
-        console.log('[Speech Recognition] Initializing for skill:', targetId);
-        recognitionRef.current = new window.webkitSpeechRecognition();
-        recognitionRef.current.lang = 'en-US';
-        recognitionRef.current.continuous = true;
+        setMicError(null);
+        const recognition = createSpeechRecognition();
+        recognitionRef.current = recognition;
+        // Après une erreur grave (réseau, permission…), on ne relance pas le micro en boucle
+        let hadFatalError = false;
 
-        recognitionRef.current.onstart = () => {
-            console.log('[Speech Recognition] Started listening');
+        recognition.onstart = () => {
             setIsListening(true);
             setSpokenText('Listening...');
         };
 
-        recognitionRef.current.onend = () => {
-            console.log('[Speech Recognition] Ended');
+        recognition.onend = () => {
             setIsListening(false);
+            if (hadFatalError) {
+                recognitionRef.current = null;
+                return;
+            }
             // Auto-restart if still in Reading challenge
             // Note: battlingSkillId is intentionally checked from closure - if battle has ended
             // by the time this timeout fires, we don't want to restart (which is the desired behavior)
             if (battlingSkillId === 'reading' || targetId === 'reading') {
                 // Small delay before restarting to avoid rapid restarts
                 setTimeout(() => {
-                    // Double-check that we're still in reading challenge
                     if (battlingSkillId === 'reading') {
-                        console.log('[Speech Recognition] Auto-restarting');
                         recognitionRef.current = null; // Clear ref to allow restart
                         startVoiceListener(targetId);
                     }
@@ -1120,64 +1128,41 @@ const App = () => {
             }
         };
 
-        recognitionRef.current.onerror = (event) => {
-            console.error('[Speech Recognition] Error:', event.error);
-            if (event.error === 'no-speech') {
-                console.log('[Speech Recognition] No speech detected, continuing...');
-            } else if (event.error === 'not-allowed') {
-                console.error('[Speech Recognition] Microphone permission denied');
-                setSpokenText('Mic permission denied');
-                setIsListening(false);
-            } else {
-                console.error('[Speech Recognition] Error type:', event.error);
-            }
+        recognition.onerror = (event) => {
+            const message = getMicErrorMessage(event.error);
+            if (!message) return; // 'no-speech' ou 'aborted' : on continue d'écouter
+            hadFatalError = true;
+            setMicError(message);
+            setIsListening(false);
         };
 
-        recognitionRef.current.onresult = (e) => {
-            const t = e.results[e.results.length - 1][0].transcript
-                .toUpperCase()
-                .replace(/[.,/#!$%^&*;:{}=\-_`~()]/g, '');
-            console.log('[Speech Recognition] Recognized text:', t);
+        recognition.onresult = (e) => {
+            const t = normalizeTranscript(e.results[e.results.length - 1][0].transcript);
             setSpokenText(t);
             // Use the ref to get the CURRENT challenge data
             const currentChallenge = challengeDataRef.current;
             if (currentChallenge && currentChallenge.type === 'reading') {
-                if (t === currentChallenge.answer || HOMOPHONES[currentChallenge.answer]?.includes(t)) {
-                    console.log('[Speech Recognition] Correct answer!');
+                if (isCorrectReading(t, currentChallenge.answer, HOMOPHONES)) {
                     handleSuccessHit(targetId || battlingSkillId);
                 } else if (t && t.length >= MIN_SPOKEN_TEXT_LENGTH) {
-                    // Wrong answer - trigger error feedback
-                    console.log('[Speech Recognition] Wrong answer');
                     handleSuccessHit(targetId || battlingSkillId, 'WRONG');
                 }
             }
         };
 
         try {
-            recognitionRef.current.start();
-            console.log('[Speech Recognition] Start command issued');
-        } catch (error) {
-            console.error('[Speech Recognition] Failed to start:', error);
+            recognition.start();
+        } catch {
+            recognitionRef.current = null;
+            setMicError(MIC_MESSAGES.startFailed);
         }
     };
 
     // Toggle mic on/off when mic button is clicked
     const toggleMicListener = (targetId) => {
-        console.log('[Mic Toggle] isListening:', isListening);
-
-        if (!window.webkitSpeechRecognition) {
-            console.warn('[Mic Toggle] Web Speech API not available');
-            setSpokenText('Mic not available');
-            return;
-        }
-
-        // If currently listening, stop it
         if (recognitionRef.current && isListening) {
-            console.log('[Mic Toggle] Stopping recognition');
             stopVoiceRecognition();
         } else {
-            // If not listening, start it
-            console.log('[Mic Toggle] Starting recognition');
             startVoiceListener(targetId);
         }
     };
@@ -1592,6 +1577,7 @@ const App = () => {
                                     challenge={challengeData}
                                     isListening={isListening}
                                     spokenText={spokenText}
+                                    micError={micError}
                                     damageNumbers={damageNumbers.filter((d) => d.skillId === item.id)}
                                     onStartBattle={() => startBattle(item.id)}
                                     onEndBattle={endBattle}
