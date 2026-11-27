@@ -6,3 +6,9 @@ coverage/
 ._*
 Thumbs.db
 *.log
+
+# Rapports de bug reçus par npm run bug-server (issue #28)
+bug-reports/
+# Réglages locaux (voir .env.example)
+.env
+.env.local
