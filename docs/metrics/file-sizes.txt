@@ -1,15 +1,15 @@
-  8433 total
-  1648 src/App.jsx
+  8566 total
+  1649 src/App.jsx
   1302 src/components/ui/GlobalStyles.jsx
   1111 src/components/skills/SkillCard.jsx
    723 src/constants/gameData.jsx
-   382 src/utils/gameUtils.js
+   386 src/utils/gameUtils.js
    373 src/components/drawers/CosmeticsDrawer.jsx
    345 src/constants/achievements.js
    320 src/components/drawers/MenuDrawer.jsx
    285 src/utils/soundManager.js
-   247 src/__tests__/App.sauvegarde.characterization.test.jsx
-   217 src/utils/achievementUtils.js
+   237 src/__tests__/App.sauvegarde.characterization.test.jsx
+   225 src/utils/achievementUtils.js
    212 src/components/profile/ProfileCard.jsx
    150 src/components/PhantomEvent.jsx
    132 src/components/ui/ParentalVerificationModal.jsx
@@ -17,14 +17,18 @@
    118 src/components/drawers/SettingsDrawer.jsx
     98 src/utils/__tests__/combat.characterization.test.js
     98 src/components/ui/PixelHeart.jsx
-    97 src/__tests__/App.combat.characterization.test.jsx
+    87 src/__tests__/App.combat.characterization.test.jsx
     87 src/services/__tests__/storage.test.js
+    77 src/utils/__tests__/hasard.test.js
     74 src/components/ui/AchievementToast.jsx
     65 src/components/ui/MobWithAura.jsx
     63 src/services/storage.js
     42 src/utils/mobDisplayUtils.js
     37 src/constants/assets.js
     30 src/utils/__tests__/gameUtils.test.js
+    28 src/__tests__/preparerLeJeu.js
+    26 src/utils/__tests__/date.test.js
     25 src/components/ui/SafeImage.jsx
     21 src/components/modals/BugReportModal.jsx
     10 src/main.jsx
+     9 src/utils/hasard.js

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { describe, it, expect } from 'vitest';
+import { preparerLeJeu } from './preparerLeJeu';
+import { render, screen, fireEvent } from '@testing-library/react';
 import App from '../App';
 
 /*
@@ -17,18 +18,7 @@ import App from '../App';
 // Lit la sauvegarde d'un profil
 const sauvegarde = (profil) => JSON.parse(localStorage.getItem(`heroSkills_v23_p${profil}`));
 
-beforeEach(() => {
-    localStorage.clear();
-    vi.spyOn(Math, 'random').mockReturnValue(0.5);
-    vi.spyOn(console, 'warn').mockImplementation(() => {}); // erreurs connues au 1er lancement (DEBT-07)
-    window.HTMLMediaElement.prototype.play = vi.fn(() => Promise.resolve());
-    window.HTMLMediaElement.prototype.pause = vi.fn();
-});
-
-afterEach(() => {
-    cleanup();
-    vi.restoreAllMocks();
-});
+preparerLeJeu();
 
 describe('sauvegarde au premier lancement', () => {
     it('crée les clés de sauvegarde du profil 1', () => {

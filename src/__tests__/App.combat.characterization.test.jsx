@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { describe, it, expect } from 'vitest';
+import { preparerLeJeu } from './preparerLeJeu';
+import { render, screen, fireEvent } from '@testing-library/react';
 import App from '../App';
 
 /*
@@ -37,18 +38,7 @@ const repondre = (reponse) => {
     fireEvent.change(caseReponse, { target: { value: String(reponse) } });
 };
 
-beforeEach(() => {
-    localStorage.clear();
-    vi.spyOn(Math, 'random').mockReturnValue(0.5);
-    vi.spyOn(console, 'warn').mockImplementation(() => {}); // erreurs connues au 1er lancement (DEBT-07)
-    window.HTMLMediaElement.prototype.play = vi.fn(() => Promise.resolve());
-    window.HTMLMediaElement.prototype.pause = vi.fn();
-});
-
-afterEach(() => {
-    cleanup();
-    vi.restoreAllMocks();
-});
+preparerLeJeu();
 
 describe('combat de calcul dans le jeu', () => {
     it('le calcul proposé au début est toujours le même', () => {

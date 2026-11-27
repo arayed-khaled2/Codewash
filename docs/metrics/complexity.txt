@@ -1,10 +1,10 @@
 
 /home/khaled/B-ING-300-PAR-3-1-codewash-46/src/App.jsx
-    90:16  warning  Arrow function has a complexity of 16. Maximum allowed is 10  complexity
-   132:49  warning  Arrow function has a complexity of 31. Maximum allowed is 10  complexity
-   453:49  warning  Arrow function has a complexity of 17. Maximum allowed is 10  complexity
-   581:26  warning  Arrow function has a complexity of 24. Maximum allowed is 10  complexity
-  1490:51  warning  Arrow function has a complexity of 16. Maximum allowed is 10  complexity
+    91:16  warning  Arrow function has a complexity of 16. Maximum allowed is 10  complexity
+   133:49  warning  Arrow function has a complexity of 31. Maximum allowed is 10  complexity
+   454:49  warning  Arrow function has a complexity of 17. Maximum allowed is 10  complexity
+   582:26  warning  Arrow function has a complexity of 24. Maximum allowed is 10  complexity
+  1491:51  warning  Arrow function has a complexity of 16. Maximum allowed is 10  complexity
 
 /home/khaled/B-ING-300-PAR-3-1-codewash-46/src/components/drawers/CosmeticsDrawer.jsx
   140:61  warning  Arrow function has a complexity of 21. Maximum allowed is 10  complexity
@@ -24,8 +24,8 @@
   28:4  warning  Arrow function has a complexity of 11. Maximum allowed is 10  complexity
 
 /home/khaled/B-ING-300-PAR-3-1-codewash-46/src/utils/gameUtils.js
-   47:56  warning  Arrow function has a complexity of 15. Maximum allowed is 10  complexity
-  202:49  warning  Arrow function has a complexity of 12. Maximum allowed is 10  complexity
+   51:78  warning  Arrow function has a complexity of 16. Maximum allowed is 10  complexity
+  206:71  warning  Arrow function has a complexity of 13. Maximum allowed is 10  complexity
 
 ✖ 14 problems (0 errors, 14 warnings)
 
