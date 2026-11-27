@@ -84,4 +84,37 @@ describe('combat de calcul dans le jeu', () => {
         expect(morceauxDeCoeursPleins()).toBeLessThan(coeursAvant);
         expect(sauvegarde().skills.math.mobHealth).toBe(monstreAvant);
     });
+
+    // Ajoutés pour l'issue #13 : on fige la montée de niveau et la mort avant de découper handleSuccessHit
+    it('cinq bonnes réponses battent le monstre et font monter au niveau 2', () => {
+        const [a, b] = lancerCombatDeCalcul();
+        for (let coup = 0; coup < 5; coup++) {
+            repondre('');
+            repondre(a + b);
+        }
+        const { skills, stats } = sauvegarde();
+        expect(skills.math.level).toBe(2);
+        expect({
+            xp: skills.math.xp,
+            pvMonstre: skills.math.mobHealth,
+            monstresVaincus: stats.totalMobsDefeated,
+        }).toMatchInlineSnapshot(`
+          {
+            "monstresVaincus": 1,
+            "pvMonstre": 60,
+            "xp": 0,
+          }
+        `);
+    });
+
+    it('perdre ses 10 cœurs compte une mort, sans descendre sous le niveau 1', () => {
+        const [a, b] = lancerCombatDeCalcul();
+        for (let erreur = 0; erreur < 10; erreur++) {
+            repondre('');
+            repondre(a + b + 1);
+        }
+        const { skills, stats } = sauvegarde();
+        expect(stats.totalDeaths).toBe(1);
+        expect(skills.math.level).toBe(1);
+    });
 });
