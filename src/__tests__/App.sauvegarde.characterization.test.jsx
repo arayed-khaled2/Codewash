@@ -85,6 +85,108 @@ describe('ancienne sauvegarde (clé heroSkills_v23 sans numéro de profil)', () 
     });
 });
 
+describe('migration des très anciennes sauvegardes', () => {
+    // loadSkills complète les champs qui n'existaient pas dans les vieilles
+    // sauvegardes (difficulté, badges, PV du monstre, monstres de chaque jeu...).
+    // On fige ce comportement avant de toucher à loadSkills.
+    it('complète les champs manquants pour chaque compétence', () => {
+        const ancienneCompetence = { level: 3, xp: 5 };
+        localStorage.setItem(
+            'heroSkills_v23_p1',
+            JSON.stringify({
+                skills: {
+                    reading: ancienneCompetence,
+                    math: ancienneCompetence,
+                    writing: ancienneCompetence,
+                    patterns: ancienneCompetence,
+                    memory: ancienneCompetence,
+                    cleaning: ancienneCompetence,
+                },
+            }),
+        );
+        render(<App />);
+        const skills = sauvegarde(1).skills;
+        const resume = Object.fromEntries(
+            Object.entries(skills).map(([id, s]) => [
+                id,
+                {
+                    niveau: s.level,
+                    difficulte: s.difficulty,
+                    badges: s.earnedBadges,
+                    pvMonstre: s.mobHealth,
+                    mortRecente: s.lostLevel,
+                    aUnMiniboss: Boolean(s.currentMiniboss),
+                    aUnBoss: Boolean(s.currentBoss),
+                },
+            ]),
+        );
+        expect(resume).toMatchInlineSnapshot(`
+          {
+            "cleaning": {
+              "aUnBoss": true,
+              "aUnMiniboss": true,
+              "badges": [],
+              "difficulte": 1,
+              "mortRecente": false,
+              "niveau": 3,
+              "pvMonstre": 60,
+            },
+            "math": {
+              "aUnBoss": true,
+              "aUnMiniboss": true,
+              "badges": [],
+              "difficulte": 1,
+              "mortRecente": false,
+              "niveau": 3,
+              "pvMonstre": 60,
+            },
+            "memory": {
+              "aUnBoss": true,
+              "aUnMiniboss": true,
+              "badges": [],
+              "difficulte": 1,
+              "mortRecente": false,
+              "niveau": 3,
+              "pvMonstre": 60,
+            },
+            "patterns": {
+              "aUnBoss": true,
+              "aUnMiniboss": true,
+              "badges": [],
+              "difficulte": 1,
+              "mortRecente": false,
+              "niveau": 3,
+              "pvMonstre": 60,
+            },
+            "reading": {
+              "aUnBoss": true,
+              "aUnMiniboss": true,
+              "badges": [],
+              "difficulte": 1,
+              "mortRecente": false,
+              "niveau": 3,
+              "pvMonstre": 60,
+            },
+            "writing": {
+              "aUnBoss": true,
+              "aUnMiniboss": true,
+              "badges": [],
+              "difficulte": 1,
+              "mortRecente": false,
+              "niveau": 3,
+              "pvMonstre": 60,
+            },
+          }
+        `);
+        // Chaque jeu de combat a son propre monstre et son aura
+        expect(Boolean(skills.reading.readingMob && skills.reading.readingMobAura)).toBe(true);
+        expect(Boolean(skills.math.mathMob && skills.math.mathMobAura)).toBe(true);
+        expect(Boolean(skills.writing.writingMob && skills.writing.writingMobAura)).toBe(true);
+        expect(Boolean(skills.patterns.patternMob && skills.patterns.patternMobAura)).toBe(true);
+        expect(Boolean(skills.memory.memoryMob)).toBe(true);
+    });
+});
+
 describe('changement de profil', () => {
     it('le profil 2 démarre au niveau 1 même si le profil 1 a progressé', () => {
         localStorage.setItem(
