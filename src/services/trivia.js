@@ -1,0 +1,55 @@
+import { melanger } from '../utils/hasard';
+import QUESTIONS_DE_SECOURS from './questionsDeSecours.json';
+
+/*
+ * Questions du quiz, chargées depuis l'API Open Trivia DB (issue #17)
+ * Documentation de l'API : https://opentdb.com/api_config.php
+ *
+ * Le réseau (envoyer) et le hasard sont injectés : dans les tests, on donne
+ * une fausse réponse d'API au lieu d'appeler Internet.
+ * Sans réseau, ou si l'API refuse, on joue avec des questions de secours.
+ */
+
+export const ADRESSE_API = 'https://opentdb.com/api.php';
+
+// Difficulté du jeu (1 à 7) → difficulté de l'API (easy, medium, hard)
+export const difficulteApi = (difficulte) => {
+    if (difficulte <= 2) return 'easy';
+    if (difficulte <= 4) return 'medium';
+    return 'hard';
+};
+
+export const construireAdresse = (nombre, difficulte) =>
+    `${ADRESSE_API}?amount=${nombre}&type=multiple&difficulty=${difficulteApi(difficulte)}&encode=url3986`;
+
+// Transforme une question de l'API en question du jeu, avec les réponses mélangées
+export const versQuestion = (brute, hasard = Math.random) => {
+    const bonneReponse = decodeURIComponent(brute.correct_answer);
+    const mauvaises = brute.incorrect_answers.map((reponse) => decodeURIComponent(reponse));
+    return {
+        question: decodeURIComponent(brute.question),
+        categorie: decodeURIComponent(brute.category),
+        bonneReponse,
+        reponses: melanger([bonneReponse, ...mauvaises], hasard),
+    };
+};
+
+// Questions de secours, mélangées, au même format que celles de l'API
+export const questionsDeSecours = (nombre, hasard = Math.random) =>
+    melanger(QUESTIONS_DE_SECOURS, hasard)
+        .slice(0, nombre)
+        .map((brute) => versQuestion(brute, hasard));
+
+// Charge des questions depuis l'API ; en cas de problème, renvoie les questions de secours
+export const chargerQuestions = async ({ nombre = 10, difficulte = 1, envoyer = fetch, hasard = Math.random } = {}) => {
+    try {
+        const reponse = await envoyer(construireAdresse(nombre, difficulte));
+        if (!reponse.ok) throw new Error(`HTTP ${reponse.status}`);
+        const donnees = await reponse.json();
+        if (donnees.response_code !== 0) throw new Error(`code de l'API ${donnees.response_code}`);
+        return { questions: donnees.results.map((brute) => versQuestion(brute, hasard)), horsLigne: false };
+    } catch (erreur) {
+        console.warn('Quiz : API indisponible, questions de secours utilisées.', erreur.message);
+        return { questions: questionsDeSecours(nombre, hasard), horsLigne: true };
+    }
+};
