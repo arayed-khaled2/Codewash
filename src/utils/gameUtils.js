@@ -13,26 +13,30 @@ import {
     WRITING_WORD_INDEX,
     WRITING_DIFFICULTY_POOLS,
 } from '../constants/gameData';
+import { choisirAuHasard, entierEntre } from './hasard';
 
-export const getRandomMob = (exclude) => {
+// Toutes les fonctions qui tirent au hasard reçoivent un paramètre « hasard »
+// (Math.random par défaut) pour pouvoir être testées (issue #12, DEBT-08).
+
+export const getRandomMob = (exclude, hasard = Math.random) => {
     const pool = Object.keys(HOSTILE_MOBS).filter((m) => m !== exclude);
-    return pool.length > 0 ? pool[Math.floor(Math.random() * pool.length)] : 'Zombie';
+    return pool.length > 0 ? choisirAuHasard(pool, hasard) : 'Zombie';
 };
 
 // Get a random friendly mob key for the Memory skill
-export const getRandomFriendlyMob = () => {
+export const getRandomFriendlyMob = (hasard = Math.random) => {
     const friendlyMobKeys = Object.keys(FRIENDLY_MOBS);
-    return friendlyMobKeys.length > 0 ? friendlyMobKeys[Math.floor(Math.random() * friendlyMobKeys.length)] : 'Allay';
+    return friendlyMobKeys.length > 0 ? choisirAuHasard(friendlyMobKeys, hasard) : 'Allay';
 };
 
-export const getRandomMiniboss = () => {
+export const getRandomMiniboss = (hasard = Math.random) => {
     const minibossKeys = Object.keys(MINIBOSS_MOBS);
-    return minibossKeys.length > 0 ? minibossKeys[Math.floor(Math.random() * minibossKeys.length)] : 'Wither Skeleton';
+    return minibossKeys.length > 0 ? choisirAuHasard(minibossKeys, hasard) : 'Wither Skeleton';
 };
 
-export const getRandomBoss = () => {
+export const getRandomBoss = (hasard = Math.random) => {
     const bossKeys = Object.keys(BOSS_MOBS);
-    return bossKeys.length > 0 ? bossKeys[Math.floor(Math.random() * bossKeys.length)] : 'Wither';
+    return bossKeys.length > 0 ? choisirAuHasard(bossKeys, hasard) : 'Wither';
 };
 
 // Determines encounter type based on level cycle pattern
@@ -44,7 +48,7 @@ export const getEncounterType = (level) => {
     return 'hostile';
 };
 
-export const getMobForSkill = (skillConfig, userSkill) => {
+export const getMobForSkill = (skillConfig, userSkill, hasard = Math.random) => {
     // Cleaning skill is exempt from miniboss cycles - uses original logic
     if (skillConfig.id === 'cleaning') {
         if (userSkill.level % 20 === 0) return 'Ender Chest';
@@ -54,7 +58,7 @@ export const getMobForSkill = (skillConfig, userSkill) => {
     }
     // Memory skill: Return stored memoryMob to prevent random changes on re-render
     if (skillConfig.id === 'memory') {
-        return userSkill.memoryMob || getRandomFriendlyMob();
+        return userSkill.memoryMob || getRandomFriendlyMob(hasard);
     }
 
     // Determine encounter type based on level cycle
@@ -62,12 +66,12 @@ export const getMobForSkill = (skillConfig, userSkill) => {
 
     if (encounterType === 'boss') {
         // Return stored boss to prevent random changes on re-render
-        return userSkill.currentBoss || getRandomBoss();
+        return userSkill.currentBoss || getRandomBoss(hasard);
     }
 
     if (encounterType === 'miniboss') {
         // Return stored miniboss to prevent random changes on re-render
-        return userSkill.currentMiniboss || getRandomMiniboss();
+        return userSkill.currentMiniboss || getRandomMiniboss(hasard);
     }
 
     // Combat skills (reading, math, writing, patterns) at hostile mob levels:
@@ -80,7 +84,7 @@ export const getMobForSkill = (skillConfig, userSkill) => {
     };
 
     if (skillConfig.id in combatSkillMobs) {
-        return combatSkillMobs[skillConfig.id] || getRandomMob(null);
+        return combatSkillMobs[skillConfig.id] || getRandomMob(null, hasard);
     }
 
     // Fallback for any other skills
@@ -90,7 +94,7 @@ export const getMobForSkill = (skillConfig, userSkill) => {
     return currentMobIsValid
         ? userSkill.currentMob
         : hostileMobKeys.length > 0
-          ? hostileMobKeys[Math.floor(Math.random() * hostileMobKeys.length)]
+          ? choisirAuHasard(hostileMobKeys, hasard)
           : 'Zombie';
 };
 
@@ -186,20 +190,20 @@ export const calculateXPToLevel = (difficulty, playerLevel) => {
 // ===== Reading Word Selection =====
 
 // Get a reading word based on difficulty level
-export const getReadingWord = (difficulty) => {
+export const getReadingWord = (difficulty, hasard = Math.random) => {
     if (difficulty === 7) {
-        return FUNNY_LONG_WORDS[Math.floor(Math.random() * FUNNY_LONG_WORDS.length)];
+        return choisirAuHasard(FUNNY_LONG_WORDS, hasard);
     }
     const config = DIFFICULTY_CONTENT.reading[difficulty] || DIFFICULTY_CONTENT.reading[1];
     const charLength = config.charLength || 3;
     const words = READING_WORDS[charLength] || READING_WORDS[3];
-    return words[Math.floor(Math.random() * words.length)];
+    return choisirAuHasard(words, hasard);
 };
 
 // ===== Math Problem Generation =====
 
 // Generate a math problem based on difficulty tier
-export const generateMathProblem = (difficulty) => {
+export const generateMathProblem = (difficulty, hasard = Math.random) => {
     const config = DIFFICULTY_CONTENT.math[difficulty] || DIFFICULTY_CONTENT.math[1];
 
     // Difficulty 7: Nightmare - Extremely complex multi-step PEMDAS expressions
@@ -231,7 +235,7 @@ export const generateMathProblem = (difficulty) => {
             { question: '((84 ÷ 7 + 18) × 2 - 16) ÷ 4', answer: '11' },
             { question: '250 - ((18 + 12) × 4 - 25)', answer: '155' },
         ];
-        const problem = nightmareProblems[Math.floor(Math.random() * nightmareProblems.length)];
+        const problem = choisirAuHasard(nightmareProblems, hasard);
         return { type: 'math', question: `${problem.question} = ?`, answer: problem.answer, isNightmare: true };
     }
 
@@ -251,35 +255,35 @@ export const generateMathProblem = (difficulty) => {
             { question: '(8 - 3) × 2', answer: '10' },
             { question: '4 × 2 - 1', answer: '7' },
         ];
-        const problem = pemdasProblems[Math.floor(Math.random() * pemdasProblems.length)];
+        const problem = choisirAuHasard(pemdasProblems, hasard);
         return { type: 'math', question: `${problem.question} = ?`, answer: problem.answer, isPemdas: true };
     }
 
     // Difficulties 1-5: Standard operations
     const operations = config.operations || ['+'];
     const [minVal, maxVal] = config.range || [1, 9];
-    const operation = operations[Math.floor(Math.random() * operations.length)];
+    const operation = choisirAuHasard(operations, hasard);
 
     let a, b, question, answer;
 
     switch (operation) {
         case '+':
-            a = Math.floor(Math.random() * (maxVal - minVal + 1)) + minVal;
-            b = Math.floor(Math.random() * (maxVal - minVal + 1)) + minVal;
+            a = entierEntre(minVal, maxVal, hasard);
+            b = entierEntre(minVal, maxVal, hasard);
             question = `${a} + ${b} = ?`;
             answer = (a + b).toString();
             break;
         case '-':
             // Ensure positive result
-            a = Math.floor(Math.random() * (maxVal - minVal + 1)) + minVal;
-            b = Math.floor(Math.random() * a) + 1; // b is always less than or equal to a
+            a = entierEntre(minVal, maxVal, hasard);
+            b = entierEntre(1, a, hasard); // b is always less than or equal to a
             question = `${a} - ${b} = ?`;
             answer = (a - b).toString();
             break;
         case '*': {
             const [multMin, multMax] = config.multiplyRange || [1, 12];
-            a = Math.floor(Math.random() * (multMax - multMin + 1)) + multMin;
-            b = Math.floor(Math.random() * (multMax - multMin + 1)) + multMin;
+            a = entierEntre(multMin, multMax, hasard);
+            b = entierEntre(multMin, multMax, hasard);
             question = `${a} × ${b} = ?`;
             answer = (a * b).toString();
             break;
@@ -287,16 +291,16 @@ export const generateMathProblem = (difficulty) => {
         case '/': {
             // Ensure clean division
             const [divMin, divMax] = config.divisionRange || [1, 12];
-            b = Math.floor(Math.random() * (divMax - divMin + 1)) + divMin;
-            const quotient = Math.floor(Math.random() * 10) + 1;
+            b = entierEntre(divMin, divMax, hasard);
+            const quotient = entierEntre(1, 10, hasard);
             a = b * quotient;
             question = `${a} ÷ ${b} = ?`;
             answer = quotient.toString();
             break;
         }
         default:
-            a = Math.floor(Math.random() * 9) + 1;
-            b = Math.floor(Math.random() * 9) + 1;
+            a = entierEntre(1, 9, hasard);
+            b = entierEntre(1, 9, hasard);
             question = `${a} + ${b} = ?`;
             answer = (a + b).toString();
     }
@@ -308,7 +312,7 @@ export const generateMathProblem = (difficulty) => {
 
 // Get a word from the appropriate difficulty pool
 // Uses difficulty pools with overlapping character ranges to ensure variety
-export const getWordForDifficulty = (difficulty) => {
+export const getWordForDifficulty = (difficulty, hasard = Math.random) => {
     // Map difficulty (1-7) to pool (1-5), with difficulties 6-7 using pool 5
     const poolNumber = Math.min(difficulty, 5);
     const pool = WRITING_DIFFICULTY_POOLS[poolNumber];
@@ -316,7 +320,7 @@ export const getWordForDifficulty = (difficulty) => {
     if (!pool || pool.length === 0) {
         // Fallback to difficulty 1 pool if something goes wrong
         const fallbackPool = WRITING_DIFFICULTY_POOLS[1];
-        const item = fallbackPool[Math.floor(Math.random() * fallbackPool.length)];
+        const item = choisirAuHasard(fallbackPool, hasard);
         return {
             word: item.word.toUpperCase(),
             displayName: item.displayName,
@@ -325,7 +329,7 @@ export const getWordForDifficulty = (difficulty) => {
     }
 
     // Select a random word from the pool
-    const item = pool[Math.floor(Math.random() * pool.length)];
+    const item = choisirAuHasard(pool, hasard);
     return {
         word: item.word.toUpperCase(),
         displayName: item.displayName,
@@ -336,11 +340,11 @@ export const getWordForDifficulty = (difficulty) => {
 // Legacy function: Get items for a target character length
 // This is kept for backward compatibility but now uses the comprehensive word index
 // Returns single item or combination of items
-export const getItemsForLength = (targetLength) => {
+export const getItemsForLength = (targetLength, hasard = Math.random) => {
     // First, try to find a single item matching the length from the comprehensive index
     const matchingWords = WRITING_WORD_INDEX.filter((item) => item.length === targetLength);
     if (matchingWords.length > 0) {
-        const item = matchingWords[Math.floor(Math.random() * matchingWords.length)];
+        const item = choisirAuHasard(matchingWords, hasard);
         return {
             items: [{ word: item.word.toUpperCase(), length: item.length }],
             combinedAnswer: item.word.toUpperCase(),
