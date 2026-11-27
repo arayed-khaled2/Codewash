@@ -45,8 +45,8 @@ describe("adresse de l'API", () => {
     });
 
     it('demande des questions à choix multiples, encodées comme dans une URL', () => {
-        expect(construireAdresse(10, 3)).toBe(
-            'https://opentdb.com/api.php?amount=10&type=multiple&difficulty=medium&encode=url3986',
+        expect(construireAdresse(10, 3, 22)).toBe(
+            'https://opentdb.com/api.php?amount=10&category=22&type=multiple&difficulty=medium&encode=url3986',
         );
     });
 });
@@ -65,7 +65,8 @@ describe('chargerQuestions', () => {
     it("renvoie les questions de l'API quand tout va bien", async () => {
         const envoyer = vi.fn(fausseApi({ response_code: 0, results: [QUESTION_API] }));
         const resultat = await chargerQuestions({ nombre: 1, difficulte: 1, envoyer, hasard: toujours(0) });
-        expect(envoyer).toHaveBeenCalledWith(construireAdresse(1, 1));
+        // Avec un hasard à 0, la première catégorie pour enfants est choisie (9 : culture générale)
+        expect(envoyer).toHaveBeenCalledWith(construireAdresse(1, 1, 9));
         expect(resultat.horsLigne).toBe(false);
         expect(resultat.questions[0].question).toBe('What is 2 + 2?');
     });

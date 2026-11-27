@@ -1,4 +1,4 @@
-import { melanger } from '../utils/hasard';
+import { melanger, choisirAuHasard } from '../utils/hasard';
 import QUESTIONS_DE_SECOURS from './questionsDeSecours.json';
 
 /*
@@ -12,6 +12,10 @@ import QUESTIONS_DE_SECOURS from './questionsDeSecours.json';
 
 export const ADRESSE_API = 'https://opentdb.com/api.php';
 
+// Catégories de l'API adaptées à des enfants : culture générale, sciences et nature, géographie, animaux.
+// Sans filtre, l'API pose aussi des questions sur des jeux vidéo et des films pour adultes.
+export const CATEGORIES_POUR_ENFANTS = [9, 17, 22, 27];
+
 // Difficulté du jeu (1 à 7) → difficulté de l'API (easy, medium, hard)
 export const difficulteApi = (difficulte) => {
     if (difficulte <= 2) return 'easy';
@@ -19,8 +23,8 @@ export const difficulteApi = (difficulte) => {
     return 'hard';
 };
 
-export const construireAdresse = (nombre, difficulte) =>
-    `${ADRESSE_API}?amount=${nombre}&type=multiple&difficulty=${difficulteApi(difficulte)}&encode=url3986`;
+export const construireAdresse = (nombre, difficulte, categorie) =>
+    `${ADRESSE_API}?amount=${nombre}&category=${categorie}&type=multiple&difficulty=${difficulteApi(difficulte)}&encode=url3986`;
 
 // Transforme une question de l'API en question du jeu, avec les réponses mélangées
 export const versQuestion = (brute, hasard = Math.random) => {
@@ -43,7 +47,8 @@ export const questionsDeSecours = (nombre, hasard = Math.random) =>
 // Charge des questions depuis l'API ; en cas de problème, renvoie les questions de secours
 export const chargerQuestions = async ({ nombre = 10, difficulte = 1, envoyer = fetch, hasard = Math.random } = {}) => {
     try {
-        const reponse = await envoyer(construireAdresse(nombre, difficulte));
+        const categorie = choisirAuHasard(CATEGORIES_POUR_ENFANTS, hasard);
+        const reponse = await envoyer(construireAdresse(nombre, difficulte, categorie));
         if (!reponse.ok) throw new Error(`HTTP ${reponse.status}`);
         const donnees = await reponse.json();
         if (donnees.response_code !== 0) throw new Error(`code de l'API ${donnees.response_code}`);
