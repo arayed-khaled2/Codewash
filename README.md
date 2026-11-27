@@ -43,6 +43,12 @@ npm ci       # installe exactement les versions du package-lock.json
 | `npm run format` | Formate le code avec Prettier |
 | `npm run check` | Fait tout ce que fait la CI : format, lint, build, tests et couverture. À lancer avant chaque PR |
 
+## Changer de langue
+
+Cliquer sur le bouton **🌐** en haut à droite de l'écran principal, puis choisir la langue. Le choix est gardé au prochain lancement.
+Au premier lancement, le jeu prend la langue du navigateur s'il la connaît, sinon l'anglais.
+Langues disponibles : anglais, français. Pour en ajouter une : [docs/AJOUTER_UNE_LANGUE.md](docs/AJOUTER_UNE_LANGUE.md).
+
 ## Dépannage
 
 | Symptôme | Cause | Solution |
@@ -77,6 +83,7 @@ docs/                  # Documentation
 | [docs/adr/](docs/adr/README.md) | Décisions d'architecture et leurs raisons |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Comment on travaille : branches, commits, PR, CI |
 | [docs/MICROPHONE_FEATURE.md](docs/MICROPHONE_FEATURE.md) | Fonctionnement et limites du micro |
+| [docs/AJOUTER_UNE_LANGUE.md](docs/AJOUTER_UNE_LANGUE.md) | Ajouter une langue au jeu, sans écrire de code |
 
 ## Problèmes connus
 
@@ -84,4 +91,4 @@ docs/                  # Documentation
 - Le micro du jeu de lecture ne marche pas dans la version `.exe` (DEBT-13).
 - `App.jsx` concentre encore la plupart de l'état et de la logique du jeu (DEBT-01).
 
-La liste complète est dans le [registre de dette](docs/DEBT.md).
+La liste complète est dans le [registre de dette](docs/DEBT.md).

@@ -9,6 +9,7 @@ Un ADR (Architecture Decision Record) explique une décision importante : le pro
 | [003](003-tests-de-caracterisation.md) | Tests de caractérisation avec snapshots | Acceptée |
 | [004](004-seuils-de-couverture.md) | Seuils de couverture en cliquet | Acceptée |
 | [005](005-build-exe-sur-tag.md) | Construction du .exe seulement sur un tag | Acceptée |
+| [006](006-traduction.md) | Traduction avec des fichiers JSON et un petit module maison | Acceptée |
 
 Pour ajouter un ADR : copier le modèle ci-dessous dans un nouveau fichier numéroté.
 

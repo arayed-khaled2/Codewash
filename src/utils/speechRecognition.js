@@ -7,17 +7,18 @@
  * les tester avec un faux navigateur (on leur passe `win` au lieu de lire `window`).
  */
 
-// Langue écoutée par le micro. À brancher sur la langue du jeu avec la feature Traduction (DEBT-11).
+// Langue écoutée par le micro. Elle reste en anglais même quand l'interface est traduite :
+// les mots à lire sont des mots anglais (voir docs/adr/006-traduction.md).
 export const SPEECH_LANG = 'en-US';
 
-// Textes affichés sous le mot à lire. Regroupés ici pour être traduits plus tard (DEBT-11).
+// Clés de traduction des messages affichés sous le mot à lire (textes dans src/i18n/locales/, issue #27)
 export const MIC_MESSAGES = {
-    unavailable: 'Mic not available here. Try Chrome or Edge.',
-    network: 'Voice service unreachable. Check your internet connection.',
-    notAllowed: 'Mic permission denied.',
-    noMicrophone: 'No microphone found.',
-    startFailed: 'Could not start the mic. Tap to retry.',
-    unknown: 'Mic error. Tap to retry.',
+    unavailable: 'mic.unavailable',
+    network: 'mic.network',
+    notAllowed: 'mic.notAllowed',
+    noMicrophone: 'mic.noMicrophone',
+    startFailed: 'mic.startFailed',
+    unknown: 'mic.unknown',
 };
 
 // Code d'erreur du navigateur -> message pour le joueur.
@@ -32,9 +33,9 @@ const ERROR_TO_MESSAGE = {
 };
 
 /**
- * Donne le message à afficher pour une erreur du micro.
+ * Donne la clé du message à afficher pour une erreur du micro.
  * @param {string} errorCode valeur de `event.error` (ex. 'network')
- * @returns {string|null} le message, ou null si l'erreur est sans gravité
+ * @returns {string|null} la clé de traduction, ou null si l'erreur est sans gravité
  */
 export const getMicErrorMessage = (errorCode) =>
     errorCode in ERROR_TO_MESSAGE ? ERROR_TO_MESSAGE[errorCode] : MIC_MESSAGES.unknown;

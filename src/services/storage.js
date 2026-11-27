@@ -18,6 +18,7 @@ export const CLES = {
     sauvegardeProfil: (profil) => `heroSkills_v23_p${profil}`,
     bordure: (profil) => `borderEffect_p${profil}`,
     couleurBordure: (profil) => `borderColor_p${profil}`,
+    langue: 'language_v1', // issue #27 : langue choisie, commune à tous les profils
 };
 
 export const NOMS_PAR_DEFAUT = { 1: 'Player 1', 2: 'Player 2', 3: 'Player 3' };
@@ -61,3 +62,10 @@ export const lireBordure = (profil) => localStorage.getItem(CLES.bordure(profil)
 
 export const lireCouleurBordure = (profil) =>
     localStorage.getItem(CLES.couleurBordure(profil)) || COULEUR_BORDURE_PAR_DEFAUT;
+
+// Langue choisie (issue #27), ou null si le joueur n'en a jamais choisi
+export const lireLangue = () => localStorage.getItem(CLES.langue);
+
+export const ecrireLangue = (code) => {
+    localStorage.setItem(CLES.langue, code);
+};

@@ -100,7 +100,7 @@ Pour l'effort on a fait simple : petit = quelques heures, moyen = à peu près u
 | DEBT-08 | `App.jsx` | Le son, la date et le hasard sont appelés directement dans la logique | Impossible d'avoir des tests fiables | Moyen | Moyen | Haute | Corrigé en partie (issue #12) : le hasard de gameUtils et la date de connexion sont injectés. Le son est sorti de la logique du combat avec la #13 : `combat.js` renvoie des événements, et `App.jsx` joue les sons. Le hasard purement visuel (PhantomEvent, mélange des cartes, couleurs de l'axolotl, aura, position des dégâts) reste en dette résiduelle : il ne change pas les règles du jeu |
 | DEBT-09 | `App.jsx` | Des nombres sans nom un peu partout : un boss tous les 20 niveaux, 7 difficultés, 10 cœurs | On doit deviner les règles du jeu en lisant le code | Faible | Petit | Basse | Ouvert |
 | DEBT-10 | `App.jsx` et textes des quêtes | Le thème "minecraft" et des noms Minecraft sont écrits en dur (Netherite, "redstone circuits" dans la quête de maths) | Bloque la feature Thèmes | Moyen | Petit | Moyenne | Ouvert |
-| DEBT-11 | Tout l'affichage | Les textes sont en anglais directement dans le code ("Level Up!", "YOU DIED"…) et le micro est réglé en en-US | Bloque la feature Traduction | Moyen | Moyen | Moyenne | Ouvert |
+| DEBT-11 | Tout l'affichage | Les textes sont en anglais directement dans le code ("Level Up!", "YOU DIED"…) et le micro est réglé en en-US | Bloque la feature Traduction | Moyen | Moyen | Moyenne | Corrigé (#27) : interface traduite (anglais, français), reste DEBT-25 |
 | DEBT-12 | `App.jsx`, l.999 à 1101 | Une vingtaine de `console.log` de debug oubliés | Console illisible | Faible | Petit | Basse | Corrigé (#16) |
 | DEBT-13 | Jeu de lecture | Bug : le micro ne marche pas, on a une erreur `network` dans la console. La reconnaissance vocale passe par les serveurs de Google, et ça ne marche ni dans Electron ni dans Chromium sous Linux. Pourtant `docs/MICROPHONE_FEATURE.md` dit que ça marche dans le .exe | Le jeu de lecture est injouable | Élevé | Moyen | Haute | En partie (#16) : le joueur est prévenu, mais le micro ne marche toujours pas dans Electron |
 | DEBT-14 | Jeu de calcul (`SkillCard.jsx` l.581) | Le nombre de cases affichées donne le nombre de chiffres de la réponse, ce qui aide l'enfant. Et tout l'affichage du jeu tient sur une seule ligne de code | Indice involontaire, et code très dur à modifier | Moyen | Moyen | Moyenne | Ouvert |
@@ -117,6 +117,7 @@ Pour l'effort on a fait simple : petit = quelques heures, moyen = à peu près u
 | DEBT-25 | `vite.config.js` | Le seuil de couverture des lignes a été baissé de 57 à 55 % pendant l'issue #5 : Prettier découpe les longues lignes, ce qui change le calcul | Un seuil baissé laisse passer du code moins testé | Faible | Petit | Basse | Corrigé (issue #13) : les seuils sont remontés à 63 / 59 / 57 / 63, avec une petite marge car la couverture d'App varie de quelques centièmes à cause des minuteries (ADR 004) |
 | DEBT-26 | `soundManager.js` | Bug : les effets sonores des combats (coup, mort du monstre, montée de niveau) ne s'entendent jamais, et la musique du menu reste faible même au volume maximum. Constaté pendant l'issue #13 sur le code d'origine, donc antérieur à la refacto | Le jeu perd tout son retour sonore | Moyen | Moyen | Moyenne | Ouvert |
 | DEBT-27 | `App.jsx`, `jouerLesEvenements` | Les sons et animations d'un coup réussi sont encore lancés depuis l'intérieur de `setSkills`, comme dans le code d'origine. En mode strict, React peut appeler cette fonction deux fois | Risque de son ou d'animation joué deux fois | Faible | Petit | Basse | Ouvert (dette résiduelle : comportement d'origine gardé pour ne pas changer le jeu pendant la refacto) |
+| DEBT-28 | `constants/gameData.jsx`, `gameUtils.js` | Après la traduction (#27), restent en anglais : les noms des monstres et des thèmes, et les mots à lire et à écrire des mini-jeux (le micro écoute en anglais). Voir ADR 006 | Un enfant qui ne lit pas l'anglais ne peut pas jouer à la lecture ni à l'écriture | Moyen | Moyen | Moyenne | Ouvert |
 
 ---
 
@@ -127,7 +128,7 @@ On a classé chaque problème selon son impact (à quel point c'est grave) et sa
 | | Probabilité faible | Probabilité moyenne | Probabilité forte |
 |---|---|---|---|
 | Impact fort | DEBT-04 | DEBT-03, DEBT-16 | DEBT-01, DEBT-02, DEBT-13, DEBT-18 |
-| Impact moyen | DEBT-15, DEBT-22 | DEBT-05, DEBT-06, DEBT-07, DEBT-14, DEBT-17, DEBT-23 | DEBT-08, DEBT-10, DEBT-11, DEBT-26 |
+| Impact moyen | DEBT-15, DEBT-22 | DEBT-05, DEBT-06, DEBT-07, DEBT-14, DEBT-17, DEBT-23 | DEBT-08, DEBT-10, DEBT-11, DEBT-26, DEBT-28 |
 | Impact faible | DEBT-19, DEBT-24, DEBT-25, DEBT-27 | DEBT-12, DEBT-20, DEBT-21 | DEBT-09 |
 
 L'idée c'est de commencer par la case en haut à droite.

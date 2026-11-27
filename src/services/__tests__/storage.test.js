@@ -8,6 +8,8 @@ import {
     lireSauvegardeProfil,
     lireBordure,
     lireCouleurBordure,
+    lireLangue,
+    ecrireLangue,
 } from '../storage';
 
 // Tests unitaires du module de sauvegarde (issue #11)
@@ -83,5 +85,17 @@ describe('cosmétiques', () => {
         localStorage.setItem(CLES.couleurBordure(2), '#00FF00');
         expect(lireBordure(2)).toBe('rainbow');
         expect(lireCouleurBordure(2)).toBe('#00FF00');
+    });
+});
+
+describe('langue (issue #27)', () => {
+    it("renvoie null si aucune langue n'a été choisie", () => {
+        expect(lireLangue()).toBeNull();
+    });
+
+    it('sauvegarde la langue choisie', () => {
+        ecrireLangue('fr');
+        expect(lireLangue()).toBe('fr');
+        expect(localStorage.getItem(CLES.langue)).toBe('fr');
     });
 });

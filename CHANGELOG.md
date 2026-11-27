@@ -26,6 +26,7 @@ Au moment d'un tag de version (`git tag vX.Y`), la section **Non publié** devie
 - Scripts d'installation `scripts/setup.sh` (Linux, macOS, WSL) et `scripts/setup.ps1` (Windows), et commande `npm run check` qui fait les mêmes vérifications que la CI (#26)
 - Tests de caractérisation de la montée de niveau et de la mort, et 17 tests de la logique du combat (#13)
 - `docs/ARCHITECTURE.md` (vue d'ensemble et schémas) et `docs/RUNBOOK.md` (que faire quand ça casse) (#21)
+- Traduction : bouton 🌐 dans le menu principal, jeu disponible en anglais et en français, langue sauvegardée. Une langue s'ajoute avec un seul fichier JSON (`docs/AJOUTER_UNE_LANGUE.md`, ADR 006) (DEBT-11, #27)
 
 ### Modifié
 - La sauvegarde passe par un seul module `src/services/storage.js`, testé à 100 % (DEBT-05, #11)
