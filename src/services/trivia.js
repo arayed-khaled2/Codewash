@@ -44,15 +44,39 @@ export const questionsDeSecours = (nombre, hasard = Math.random) =>
         .slice(0, nombre)
         .map((brute) => versQuestion(brute, hasard));
 
-// Charge des questions depuis l'API ; en cas de problème, renvoie les questions de secours
-export const chargerQuestions = async ({ nombre = 10, difficulte = 1, envoyer = fetch, hasard = Math.random } = {}) => {
+// L'API n'accepte qu'une demande toutes les 5 secondes par ordinateur
+export const ATTENTE_ENTRE_DEMANDES = 5100;
+const attendreVraiment = (ms) => new Promise((resoudre) => setTimeout(resoudre, ms));
+
+// Une demande à l'API : renvoie les questions brutes, ou null si l'API demande d'attendre
+const demander = async (envoyer, adresse) => {
+    const reponse = await envoyer(adresse);
+    if (reponse.status === 429) return null;
+    if (!reponse.ok) throw new Error(`HTTP ${reponse.status}`);
+    const donnees = await reponse.json();
+    if (donnees.response_code === 5) return null;
+    if (donnees.response_code !== 0) throw new Error(`code de l'API ${donnees.response_code}`);
+    return donnees.results;
+};
+
+// Charge des questions depuis l'API. Si l'API demande d'attendre, on réessaie une fois 5 secondes plus tard.
+// En cas de problème, on renvoie les questions de secours.
+export const chargerQuestions = async ({
+    nombre = 10,
+    difficulte = 1,
+    envoyer = fetch,
+    hasard = Math.random,
+    attendre = attendreVraiment,
+} = {}) => {
     try {
-        const categorie = choisirAuHasard(CATEGORIES_POUR_ENFANTS, hasard);
-        const reponse = await envoyer(construireAdresse(nombre, difficulte, categorie));
-        if (!reponse.ok) throw new Error(`HTTP ${reponse.status}`);
-        const donnees = await reponse.json();
-        if (donnees.response_code !== 0) throw new Error(`code de l'API ${donnees.response_code}`);
-        return { questions: donnees.results.map((brute) => versQuestion(brute, hasard)), horsLigne: false };
+        const adresse = construireAdresse(nombre, difficulte, choisirAuHasard(CATEGORIES_POUR_ENFANTS, hasard));
+        let brutes = await demander(envoyer, adresse);
+        if (brutes === null) {
+            await attendre(ATTENTE_ENTRE_DEMANDES);
+            brutes = await demander(envoyer, adresse);
+        }
+        if (brutes === null) throw new Error("l'API demande encore d'attendre (HTTP 429)");
+        return { questions: brutes.map((brute) => versQuestion(brute, hasard)), horsLigne: false };
     } catch (erreur) {
         console.warn('Quiz : API indisponible, questions de secours utilisées.', erreur.message);
         return { questions: questionsDeSecours(nombre, hasard), horsLigne: true };

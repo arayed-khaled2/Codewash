@@ -82,7 +82,10 @@ describe('chargerQuestions', () => {
     });
 
     it("si l'API refuse (trop de demandes, code 5), on utilise aussi les questions de secours", async () => {
-        const resultat = await chargerQuestions({ envoyer: fausseApi({ response_code: 5, results: [] }) });
+        const resultat = await chargerQuestions({
+            envoyer: fausseApi({ response_code: 5, results: [] }),
+            attendre: async () => {},
+        });
         expect(resultat.horsLigne).toBe(true);
         expect(resultat.questions).toHaveLength(10);
     });
@@ -98,5 +101,26 @@ describe('chargerQuestions', () => {
             expect(question.reponses).toHaveLength(4);
             expect(question.reponses).toContain(question.bonneReponse);
         }
+    });
+});
+
+describe("limite de l'API (une demande toutes les 5 secondes)", () => {
+    const refus = { ok: false, status: 429 };
+    const succes = { ok: true, status: 200, json: async () => ({ response_code: 0, results: [QUESTION_API] }) };
+
+    it("attend 5 secondes puis réessaie une fois quand l'API répond 429", async () => {
+        const envoyer = vi.fn().mockResolvedValueOnce(refus).mockResolvedValueOnce(succes);
+        const attendre = vi.fn(async () => {});
+        const resultat = await chargerQuestions({ nombre: 1, envoyer, attendre, hasard: toujours(0) });
+        expect(attendre).toHaveBeenCalledWith(5100);
+        expect(envoyer).toHaveBeenCalledTimes(2);
+        expect(resultat.horsLigne).toBe(false);
+    });
+
+    it("si l'API refuse encore, on joue avec les questions de secours", async () => {
+        const envoyer = vi.fn().mockResolvedValue(refus);
+        const resultat = await chargerQuestions({ envoyer, attendre: async () => {} });
+        expect(envoyer).toHaveBeenCalledTimes(2);
+        expect(resultat.horsLigne).toBe(true);
     });
 });

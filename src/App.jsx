@@ -12,6 +12,8 @@ import SettingsDrawer from './components/drawers/SettingsDrawer';
 import CosmeticsDrawer from './components/drawers/CosmeticsDrawer';
 import MenuDrawer from './components/drawers/MenuDrawer';
 import SkillCard from './components/skills/SkillCard';
+import TriviaCard from './components/games/TriviaCard';
+import { FenetreQuiz } from './components/games/TriviaGame';
 import PhantomEvent from './components/PhantomEvent';
 import AchievementToast from './components/ui/AchievementToast';
 import LanguageMenu from './components/ui/LanguageMenu';
@@ -83,6 +85,10 @@ import {
     NOMS_PAR_DEFAUT,
     STATUT_PARENTAL_PAR_DEFAUT,
 } from './services/storage';
+
+// Cartes du carrousel : les 6 jeux, plus le quiz (issue #17). Le quiz n'est pas dans SKILL_DATA :
+// il n'a ni niveau, ni monstre, ni succès, et ne fausse donc pas les succès (voir ADR 007).
+const CARTES_DU_CARROUSEL = [...SKILL_DATA, { id: 'trivia' }];
 
 // Parent verification privilege constants
 const PARENT_PRIVILEGE_LEVEL = 200;
@@ -283,6 +289,7 @@ const App = () => {
     const [micError, setMicError] = useState(null);
     const [damageNumbers, setDamageNumbers] = useState([]);
     const [selectedIndex, setSelectedIndex] = useState(0);
+    const [quizOuvert, setQuizOuvert] = useState(false);
     const [isDragging, setIsDragging] = useState(false);
     const [dragStartX, setDragStartX] = useState(0);
     const [showDeathOverlay, setShowDeathOverlay] = useState(false);
@@ -925,9 +932,9 @@ const App = () => {
         // Generate 7 items: 5 visible cards (offsets -2 to +2) + 2 hidden positions (±3) for smooth entry/exit animation
         for (let i = -3; i <= 3; i++) {
             let idx = selectedIndex + i;
-            let dataIndex = idx % SKILL_DATA.length;
-            if (dataIndex < 0) dataIndex += SKILL_DATA.length;
-            items.push({ ...SKILL_DATA[dataIndex], offset: i, key: idx });
+            let dataIndex = idx % CARTES_DU_CARROUSEL.length;
+            if (dataIndex < 0) dataIndex += CARTES_DU_CARROUSEL.length;
+            items.push({ ...CARTES_DU_CARROUSEL[dataIndex], offset: i, key: idx });
         }
         return items;
     };
@@ -1333,36 +1340,41 @@ const App = () => {
                                 }}
                                 onClick={() => handleCardClick(item.offset)}
                             >
-                                <SkillCard
-                                    config={item}
-                                    data={skills[item.id]}
-                                    themeData={currentThemeData}
-                                    isCenter={item.offset === 0}
-                                    isBattling={item.offset === 0 && battlingSkillId === item.id}
-                                    mobName={getMobForSkill(item, skills[item.id])}
-                                    mobAura={getAuraForSkill(item, skills[item.id])}
-                                    challenge={challengeData}
-                                    isListening={isListening}
-                                    spokenText={spokenText}
-                                    micError={micError}
-                                    damageNumbers={damageNumbers.filter((d) => d.skillId === item.id)}
-                                    onStartBattle={() => startBattle(item.id)}
-                                    onEndBattle={endBattle}
-                                    onMathSubmit={(val) => handleSuccessHit(item.id, val)}
-                                    onMicClick={() => toggleMicListener(item.id)}
-                                    difficulty={skills[item.id].difficulty || 1}
-                                    setDifficulty={(newDiff) => setSkillDifficulty(item.id, newDiff)}
-                                    unlockedDifficulty={Math.min(7, Math.floor(skills[item.id].level / 20) + 1)}
-                                    selectedBorder={selectedBorder}
-                                    borderColor={borderColor}
-                                    bossHealing={bossHealing === item.id}
-                                    themeId={activeTheme}
-                                />
+                                {item.id === 'trivia' ? (
+                                    <TriviaCard isCenter={item.offset === 0} onJouer={() => setQuizOuvert(true)} />
+                                ) : (
+                                    <SkillCard
+                                        config={item}
+                                        data={skills[item.id]}
+                                        themeData={currentThemeData}
+                                        isCenter={item.offset === 0}
+                                        isBattling={item.offset === 0 && battlingSkillId === item.id}
+                                        mobName={getMobForSkill(item, skills[item.id])}
+                                        mobAura={getAuraForSkill(item, skills[item.id])}
+                                        challenge={challengeData}
+                                        isListening={isListening}
+                                        spokenText={spokenText}
+                                        micError={micError}
+                                        damageNumbers={damageNumbers.filter((d) => d.skillId === item.id)}
+                                        onStartBattle={() => startBattle(item.id)}
+                                        onEndBattle={endBattle}
+                                        onMathSubmit={(val) => handleSuccessHit(item.id, val)}
+                                        onMicClick={() => toggleMicListener(item.id)}
+                                        difficulty={skills[item.id].difficulty || 1}
+                                        setDifficulty={(newDiff) => setSkillDifficulty(item.id, newDiff)}
+                                        unlockedDifficulty={Math.min(7, Math.floor(skills[item.id].level / 20) + 1)}
+                                        selectedBorder={selectedBorder}
+                                        borderColor={borderColor}
+                                        bossHealing={bossHealing === item.id}
+                                        themeId={activeTheme}
+                                    />
+                                )}
                             </div>
                         );
                     })}
                 </div>
             </main>
+            <FenetreQuiz ouvert={quizOuvert} onQuitter={() => setQuizOuvert(false)} />
             {lootBox && (
                 <div className="fixed bottom-8 left-1/2 z-50 animate-toast w-full max-w-2xl pointer-events-none transform -translate-x-1/2">
                     <div className="bg-black/80 border-4 border-yellow-500 rounded-full p-4 px-12 flex items-center justify-between shadow-[0_0_30px_rgba(255,215,0,0.6)] backdrop-blur-md mx-4">

@@ -403,5 +403,20 @@
             "name": "Full Set",
             "description": "Earn all 8 badge tiers on a single skill"
         }
+    },
+    "trivia": {
+        "title": "Trivia",
+        "cardClass": "General knowledge",
+        "cardDescription": "Answer 10 questions about science, animals and the world!",
+        "play": "Play!",
+        "loading": "Loading questions...",
+        "offline": "No internet: playing with built-in questions.",
+        "progress": "Question {current} / {total}",
+        "correct": "Correct!",
+        "wrong": "Wrong! The answer was: {answer}",
+        "finished": "Quiz finished!",
+        "score": "Score: {score} / {total}",
+        "playAgain": "Play again",
+        "quit": "Quit"
     }
 }
