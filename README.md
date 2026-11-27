@@ -21,7 +21,7 @@ Ensuite : `npm run dev`, puis ouvrir l'adresse affichée (en général http://lo
 - npm (fourni avec Node)
 - git
 
-Pourquoi 22 : Vite demande au moins 20.19, et Vitest 5 demande 22.12 (voir DEBT-21).
+Pourquoi 22 : Vite demande au moins 20.19, et Vitest 5 demande 22.12 (voir DEBT-23).
 
 ## Installation à la main
 
