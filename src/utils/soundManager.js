@@ -122,7 +122,7 @@ class BGMManager {
             });
         }
 
-        this.audio.play().catch(() => {});
+        jouerSansPlanter(this.audio);
         this.isPlaying = true;
     }
 
@@ -131,7 +131,7 @@ class BGMManager {
         if (this.audio) {
             this.audio.src = this.tracks[this.currentTrackIndex];
             this.audio.volume = this.volume; // Ensure volume is set for new track
-            this.audio.play().catch(() => {});
+            jouerSansPlanter(this.audio);
         }
     }
 
@@ -180,7 +180,7 @@ export const playUISound = (soundName) => {
 
     const audio = new Audio(path);
     audio.volume = sfxVolume;
-    audio.play().catch(() => {});
+    jouerSansPlanter(audio);
 };
 
 /**
@@ -250,7 +250,7 @@ export const playMobHurt = (mobName) => {
     // Use standardized naming (all files renamed to hurt.wav)
     const audio = new Audio(`assets/sounds/mob/${folder}/hurt.wav`);
     audio.volume = sfxVolume;
-    audio.play().catch(() => {});
+    jouerSansPlanter(audio);
 };
 
 /**
@@ -264,7 +264,7 @@ export const playMobDeath = (mobName) => {
     // Use standardized naming (all files renamed to death.wav)
     const audio = new Audio(`assets/sounds/mob/${folder}/death.wav`);
     audio.volume = sfxVolume;
-    audio.play().catch(() => {});
+    jouerSansPlanter(audio);
 };
 
 /**
@@ -278,8 +278,17 @@ export const playMobSay = (mobName) => {
     // Use standardized naming (all files renamed to say.wav)
     const audio = new Audio(`assets/sounds/mob/${folder}/say.wav`);
     audio.volume = sfxVolume;
-    audio.play().catch(() => {});
+    jouerSansPlanter(audio);
 };
 
 // Export UI sound names for reference
 export const UI_SOUND_NAMES = Object.keys(UI_SOUNDS);
+
+// Joue un son. S'il ne peut pas être joué, on le signale dans la console au lieu de l'avaler (DEBT-26).
+// On ignore seulement NotAllowedError : le navigateur bloque le son tant que le joueur n'a pas cliqué.
+export const jouerSansPlanter = (audio) =>
+    audio.play().catch((erreur) => {
+        if (erreur.name !== 'NotAllowedError') {
+            console.warn(`Son impossible à jouer : ${audio.src}`, erreur.message);
+        }
+    });

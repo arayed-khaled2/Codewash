@@ -35,6 +35,7 @@ Au moment d'un tag de version (`git tag vX.Y`), la section **Non publié** devie
 - `docs/MICROPHONE_FEATURE.md` corrigé : le micro ne marche pas dans la version .exe (DEBT-13, #16)
 
 ### Corrigé
+- Les bruitages (coups, monstres, montée de niveau, jeu de mémoire) sont enfin joués : les fichiers étaient rangés dans `ui/ui/` et `mob/mob/`, et deux sons n'existaient pas. Un son impossible à jouer est maintenant signalé dans la console (DEBT-26, #48)
 - Le premier lancement n'affiche plus de fausses erreurs de sauvegarde dans la console (DEBT-07, #11)
 - Changer de profil ne mélange plus les stats et la bordure entre les profils (DEBT-03, #8)
 - Une sauvegarde corrompue ne donne plus un écran blanc : le jeu repart avec les valeurs par défaut (DEBT-04, #9)
