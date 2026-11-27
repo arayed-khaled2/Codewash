@@ -33,6 +33,7 @@ flowchart TD
         Storage[services/storage.js<br/>localStorage]
         Sound[utils/soundManager.js<br/>musique et bruitages]
         Speech[utils/speechRecognition.js<br/>micro]
+        Bugs[services/bugReport.js<br/>rapports de bug]
     end
 
     App --> UI
@@ -53,6 +54,7 @@ flowchart TD
 | `services/storage.js` | Lecture et écriture de la sauvegarde | Oui |
 | `utils/soundManager.js` | Musique et bruitages | En partie (le son est coupé dans les tests) |
 | `utils/speechRecognition.js` | Micro du jeu de lecture, messages d'erreur pour le joueur | Oui, 100 % |
+| `services/bugReport.js`, `services/errorLog.js` | Construction et envoi des rapports de bug, journal des dernières erreurs (ADR 007) | Oui, avec un test de bout en bout sur un vrai serveur |
 | `electron/main.cjs` | Ouvre la fenêtre de la version bureau | Non |
 
 ## Ce qui se passe pendant un combat
@@ -93,6 +95,7 @@ Dans la version `.exe`, le `localStorage` est rangé par Electron dans le dossie
 | Sauvegarde | `services/storage.js` (et encore quelques accès directs dans `App.jsx`) | jsdom fournit un faux `localStorage`, vidé avant chaque test |
 | Son | `utils/soundManager.js`, appelé par `App.jsx` (`jouerLesEvenements`), jamais par la logique depuis la #13 | `HTMLMediaElement.play` et `pause` remplacés par des fonctions vides |
 | Micro | `utils/speechRecognition.js` | on passe un faux objet `win` aux fonctions |
+| Rapports de bug | `services/bugReport.js` (fetch, téléchargement, mail) | on passe de faux outils à `envoyerRapport`, ou on démarre le vrai serveur `scripts/bug-report-receiver.mjs` |
 | Hasard | `utils/hasard.js`, et un paramètre `hasard` dans `gameUtils.js` et `logic/combat.js` (#12) | on passe un faux hasard, par exemple `() => 0`. Les tests d'App figent encore `Math.random` |
 | Date | `dateDuJour(maintenant)` dans `achievementUtils.js` (#12) | on passe une fausse date |
 | Réseau | reconnaissance vocale (serveurs Google), images de secours | non testé |

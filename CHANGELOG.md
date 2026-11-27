@@ -9,6 +9,7 @@ Au moment d'un tag de version (`git tag vX.Y`), la section **Non publié** devie
 ## [Non publié]
 
 ### Ajouté
+- Signalement de bugs : bouton 🐞, rapport complet (description, étapes, captures d'écran, sauvegarde, journal d'erreurs), envoyé à un webhook (format Discord), par email ou dans un fichier. Contact réglable dans les Réglages. Serveur de réception `npm run bug-server` et test de bout en bout (ADR 007, `docs/SIGNALEMENT_DE_BUGS.md`) (#28)
 - Suite de tests (Vitest) lancée avec une seule commande : `npm test` ou `npm run test:coverage`
 - Tests de caractérisation du combat (#6) et de la sauvegarde et des profils (#7), qui figent le comportement reçu
 - CI GitHub Actions sur chaque push et chaque PR : lint, format, build, tests et couverture (sur le mirror privé, voir ADR 002)
