@@ -83,6 +83,7 @@ const SkillCard = ({
     challenge,
     isListening,
     spokenText,
+    micError,
     damageNumbers,
     onStartBattle,
     onEndBattle,
@@ -753,10 +754,16 @@ const SkillCard = ({
                                                 })()
                                             )}
                                             {config.challengeType === 'reading' && (
+                                                // DEBT-13 : une erreur du micro s'affiche en orange, à la place du texte entendu.
+                                                // Elle passe par micError et pas par spokenText, sinon elle serait
+                                                // comptée comme une mauvaise réponse (animation rouge).
                                                 <div
-                                                    className={`absolute bottom-1 text-xs ${isReadingWrong ? 'text-red-400' : 'text-gray-400'}`}
+                                                    role={micError ? 'alert' : undefined}
+                                                    className={`absolute bottom-1 text-xs ${micError ? 'text-orange-400 font-bold' : isReadingWrong ? 'text-red-400' : 'text-gray-400'}`}
                                                 >
-                                                    {spokenText || (isListening ? 'Listening...' : 'Mic Off')}
+                                                    {micError ||
+                                                        spokenText ||
+                                                        (isListening ? 'Listening...' : 'Mic Off')}
                                                 </div>
                                             )}
                                         </div>
