@@ -122,6 +122,7 @@ describe('le joueur est prévenu dans le jeu (DEBT-13)', () => {
         render(<App />);
         fireEvent.click(screen.getByText('Enchant!'));
 
-        expect(screen.getByRole('alert').textContent).toBe(MIC_MESSAGES.unavailable);
+        // Le message est traduit (issue #27) : en anglais par défaut
+        expect(screen.getByRole('alert').textContent).toBe('Mic not available here. Try Chrome or Edge.');
     });
 });
