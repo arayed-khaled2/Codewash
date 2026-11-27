@@ -62,6 +62,7 @@ import {
     getNewTierAchievements,
     addUniqueToArray,
     isAchievementUnlocked,
+    dateDuJour,
 } from './utils/achievementUtils';
 import {
     CLES,
@@ -1146,7 +1147,7 @@ const App = () => {
         if (loginTrackedRef.current) return; // Skip if already tracked
         loginTrackedRef.current = true;
 
-        const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD format
+        const today = dateDuJour();
         const currentDates = stats.loginDates || [];
         // Only set if today's date is not already recorded
         if (!currentDates.includes(today)) {
