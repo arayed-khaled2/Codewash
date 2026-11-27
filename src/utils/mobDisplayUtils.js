@@ -19,8 +19,8 @@ export const AURA_ADJECTIVES = {
  * Get a random aura effect
  * @returns {string} Random aura type from AURA_TYPES
  */
-export const getRandomAura = () => {
-    return AURA_TYPES[Math.floor(Math.random() * AURA_TYPES.length)];
+export const getRandomAura = (hasard = Math.random) => {
+    return AURA_TYPES[Math.floor(hasard() * AURA_TYPES.length)];
 };
 
 /**
