@@ -11,7 +11,7 @@ Règle générale : **d'abord remettre l'enfant en jeu, ensuite comprendre**. To
 | Installer ou relancer le projet | [README](../README.md), section « Démarrage rapide » |
 | Problèmes connus | [DEBT.md](DEBT.md) |
 | Fonctionnement du micro | [MICROPHONE_FEATURE.md](MICROPHONE_FEATURE.md) |
-| État de la CI | https://github.com/arayed-khaled2/Codewash/actions |
+| État de la CI | https://github.com/arayed-khaled2/Codewash/actions (mirror privé : demander l'accès à l'équipe, voir ADR 002 et DEBT-22) |
 | Dernières versions du `.exe` | onglet Releases du dépôt |
 
 ## 1. Écran blanc ou noir au lancement
@@ -42,6 +42,8 @@ Règle générale : **d'abord remettre l'enfant en jeu, ensuite comprendre**. To
 1. Vérifier le volume dans les **Réglages** du jeu (Music Volume, SFX Volume). Il revient à sa valeur par défaut à chaque lancement.
 2. Vérifier le volume de Windows et la sortie audio choisie.
 3. La musique ne démarre qu'au premier combat : c'est normal, les navigateurs bloquent le son avant un clic.
+
+**Bug connu** : les bruitages des combats (coup, mort du monstre, montée de niveau) ne s'entendent jamais, et la musique reste faible même au volume maximum (DEBT-26). Ce n'est pas un problème de réglage : inutile de chercher plus loin pendant la journée.
 
 ## 4. La progression d'un enfant a disparu ou s'est mélangée
 

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { jouerSansPlanter } from '../../utils/soundManager';
 import ReactDOM from 'react-dom';
 import { Mic, Plus, Minus } from 'lucide-react';
 import SafeImage from '../ui/SafeImage';
@@ -303,7 +304,7 @@ const SkillCard = ({
     const playMismatch = () => {
         const audio = new Audio(BASE_ASSETS.audio.mismatch);
         audio.volume = getSfxVolume();
-        audio.play().catch(() => {});
+        jouerSansPlanter(audio);
     };
 
     useEffect(() => {
@@ -434,7 +435,7 @@ const SkillCard = ({
                 // Completed the sequence
                 const matchAudio = new Audio(BASE_ASSETS.audio.match);
                 matchAudio.volume = getSfxVolume();
-                matchAudio.play().catch(() => {});
+                jouerSansPlanter(matchAudio);
                 const newRounds = completedRounds + 1;
                 setCompletedRounds(newRounds);
 
@@ -470,7 +471,7 @@ const SkillCard = ({
             // Wrong click - game over
             const mismatchAudio = new Audio(BASE_ASSETS.audio.mismatch);
             mismatchAudio.volume = getSfxVolume();
-            mismatchAudio.play().catch(() => {});
+            jouerSansPlanter(mismatchAudio);
             setSimonGameActive(false);
             // No damage on failure since damage was already applied during successful rounds
         }
@@ -506,7 +507,7 @@ const SkillCard = ({
                 if (memoryCards[newFlipped[0]].color === memoryCards[newFlipped[1]].color) {
                     const matchAudio = new Audio(BASE_ASSETS.audio.match);
                     matchAudio.volume = getSfxVolume();
-                    matchAudio.play().catch(() => {});
+                    jouerSansPlanter(matchAudio);
                     const newMatched = [...matchedPairs, memoryCards[newFlipped[0]].color];
                     setMatchedPairs(newMatched);
                     setFlippedIndices([]);
@@ -516,7 +517,7 @@ const SkillCard = ({
                 } else {
                     const mismatchAudio = new Audio(BASE_ASSETS.audio.mismatch);
                     mismatchAudio.volume = getSfxVolume();
-                    mismatchAudio.play().catch(() => {});
+                    jouerSansPlanter(mismatchAudio);
                     setMismatchShake(true);
                     setTimeout(() => {
                         setMismatchShake(false);

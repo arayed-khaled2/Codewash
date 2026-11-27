@@ -22,7 +22,7 @@ Le jeu est utilisé par des enfants et des enseignants. La personne qui ajoutera
 ## Ce qui n'est pas traduit, exprès
 
 - **Les mots à lire et à écrire** des mini-jeux restent en anglais. C'est du contenu pédagogique, pas de l'interface, et le micro écoute en anglais (`SPEECH_LANG = 'en-US'`). Les traduire demanderait de nouvelles listes de mots par niveau et un micro réglé sur la langue : c'est une autre feature.
-- **Les noms des monstres et des thèmes** (Creeper, Minecraft, Pokemon…) sont des noms propres liés aux thèmes (DEBT-10). Voir DEBT-25.
+- **Les noms des monstres et des thèmes** (Creeper, Minecraft, Pokemon…) sont des noms propres liés aux thèmes (DEBT-10). Voir DEBT-28.
 
 ## Alternatives écartées
 

@@ -20,7 +20,7 @@ Le jeu est fait en React 19 avec Vite, Tailwind pour le style, et Electron pour 
 
 Graphe généré avec `npx madge --image docs/graph.svg src/main.jsx`.
 
-Ce qu'on en retient :
+Ce qu'on en retient : la couverture est passée de 0 à 64 %, et la duplication a été divisée par plus de 3. La complexité commence à baisser avec la #13 (14 → 13 fonctions au-dessus de 10). La suite est l'objet des issues #14 et #15.
 - presque tout passe par `App.jsx`, il importe quasiment tous les autres fichiers
 - `SkillCard.jsx` gère l'affichage de tous les mini-jeux
 - `MenuDrawer_old.jsx` n'était importé nulle part, c'était du code mort (supprimé dans l'issue #10)
@@ -91,13 +91,13 @@ Pour l'effort on a fait simple : petit = quelques heures, moyen = à peu près u
 | ID | Où | Problème | Impact | Risque | Effort | Priorité | Statut |
 |---|---|---|---|---|---|---|---|
 | DEBT-01 | `App.jsx` | Le fichier fait 1 492 lignes et s'occupe de tout : données, règles du jeu, son, micro, affichage | Très dur à lire et à tester | Élevé | Gros | Haute | Ouvert |
-| DEBT-02 | `App.jsx`, `handleSuccessHit` (l.444) | Une seule fonction de 360 lignes qui gère les dégâts, l'XP, les niveaux, les badges et les sons | Le cœur du jeu n'est pas testable en l'état | Élevé | Gros | Haute | Ouvert |
+| DEBT-02 | `App.jsx`, `handleSuccessHit` (l.444) | Une seule fonction de 360 lignes qui gère les dégâts, l'XP, les niveaux, les badges et les sons | Le cœur du jeu n'est pas testable en l'état | Élevé | Gros | Haute | Corrigé (issue #13) : la logique du coup réussi est dans `src/logic/combat.js`, en fonctions pures testées à 100 %. La complexité de `handleSuccessHit` passe de 17 (plus un bloc interne à 24) à 13 |
 | DEBT-03 | `App.jsx`, `handleSwitchProfile` (l.925) | Bug : quand on change de profil, les stats et la bordure de l'ancien profil sont gardées et sauvegardées dans le nouveau | Les sauvegardes se mélangent entre profils | Élevé | Petit | Haute | Corrigé (issue #8) |
 | DEBT-04 | `App.jsx`, l.50 à 52 | Bug : si la sauvegarde est corrompue, `JSON.parse` plante et on a un écran blanc | Le jeu ne se lance plus du tout | Élevé | Petit | Haute | Corrigé (issue #9) |
 | DEBT-05 | `App.jsx` (`loadSkills`, `loadTheme`, `loadStats`, `getProfileStats`) | Le même code de lecture de sauvegarde est copié 4 fois | Si on change le format il faut penser à modifier 4 endroits | Moyen | Petit | Moyenne | Corrigé (issue #11) |
-| DEBT-06 | `App.jsx`, l.491, 652, 834, 854 et 1481 | Le bloc "ajouter 1 à une stat puis vérifier les succès" est copié 5 fois | Facile d'en oublier un | Moyen | Petit | Moyenne | Ouvert |
+| DEBT-06 | `App.jsx`, l.491, 652, 834, 854 et 1481 | Le bloc "ajouter 1 à une stat puis vérifier les succès" est copié 5 fois | Facile d'en oublier un | Moyen | Petit | Moyenne | Corrigé en partie (issue #13) : les 3 blocs de stats d'une victoire sont remplacés par `statsApresVictoire`. Restent les compteurs de mort, de thème et de bordure dans `App.jsx` |
 | DEBT-07 | `App.jsx`, fonctions `load…` et micro (l.1043) | Au premier lancement, l'absence de sauvegarde est traitée comme une erreur (on voit "Failed to parse theme/stats" dans la console). Et quand le micro plante, le joueur n'est pas prévenu | Console polluée, et le joueur ne comprend pas ce qui se passe | Moyen | Petit | Moyenne | Corrigé : la console est propre au premier lancement (issue #11), et les erreurs du micro sont affichées au joueur (issue #16) |
-| DEBT-08 | `App.jsx` | Le son, la date et le hasard sont appelés directement dans la logique | Impossible d'avoir des tests fiables | Moyen | Moyen | Haute | Corrigé en partie (issue #12) : le hasard de gameUtils et la date de connexion sont injectés. Le son sera sorti avec la #13. Le hasard purement visuel (PhantomEvent, mélange des cartes, couleurs de l'axolotl, aura, position des dégâts) reste en dette résiduelle : il ne change pas les règles du jeu |
+| DEBT-08 | `App.jsx` | Le son, la date et le hasard sont appelés directement dans la logique | Impossible d'avoir des tests fiables | Moyen | Moyen | Haute | Corrigé en partie (issue #12) : le hasard de gameUtils et la date de connexion sont injectés. Le son est sorti de la logique du combat avec la #13 : `combat.js` renvoie des événements, et `App.jsx` joue les sons. Le hasard purement visuel (PhantomEvent, mélange des cartes, couleurs de l'axolotl, aura, position des dégâts) reste en dette résiduelle : il ne change pas les règles du jeu |
 | DEBT-09 | `App.jsx` | Des nombres sans nom un peu partout : un boss tous les 20 niveaux, 7 difficultés, 10 cœurs | On doit deviner les règles du jeu en lisant le code | Faible | Petit | Basse | Ouvert |
 | DEBT-10 | `App.jsx` et textes des quêtes | Le thème "minecraft" et des noms Minecraft sont écrits en dur (Netherite, "redstone circuits" dans la quête de maths) | Bloque la feature Thèmes | Moyen | Petit | Moyenne | Ouvert |
 | DEBT-11 | Tout l'affichage | Les textes sont en anglais directement dans le code ("Level Up!", "YOU DIED"…) et le micro est réglé en en-US | Bloque la feature Traduction | Moyen | Moyen | Moyenne | Corrigé (#27) : interface traduite (anglais, français), reste DEBT-25 |
@@ -114,7 +114,10 @@ Pour l'effort on a fait simple : petit = quelques heures, moyen = à peu près u
 | DEBT-22 | `.github/workflows/` | GitHub Actions n'est pas disponible sur l'organisation Epitech : la CI tourne sur un mirror privé de Khaled (ADR 002) | Si le mirror n'est plus synchronisé, les PR ne sont plus vérifiées | Moyen | Petit | Moyenne | Accepté (ADR 002) |
 | DEBT-23 | `.nvmrc`, `.github/workflows/ci.yml` | Le projet dit Node 20, mais vitest 5 demande Node 22. Avec Node 20, quand un test échoue, l'erreur est cachée par un crash (`Map.groupBy is not a function`) | On ne voit plus pourquoi un test échoue | Moyen | Petit | Haute | Corrigé (issue #26) : Node 22 partout (`.nvmrc`, CI, `engines` dans `package.json`) |
 | DEBT-24 | `achievementUtils.js`, `dateDuJour` | La date du jour est calculée en heure UTC (`toISOString`). En France, entre minuit et 1 h (2 h en été), une connexion est comptée pour la veille. Trouvé pendant l'issue #12 | Les jours de connexion peuvent être faux pour un joueur qui joue tard | Faible | Petit | Basse | Ouvert (facile à tester maintenant que la date est injectée) |
-| DEBT-25 | `constants/gameData.jsx`, `gameUtils.js` | Après la traduction (#27), restent en anglais : les noms des monstres et des thèmes, et les mots à lire et à écrire des mini-jeux (le micro écoute en anglais). Voir ADR 006 | Un enfant qui ne lit pas l'anglais ne peut pas jouer à la lecture ni à l'écriture | Moyen | Moyen | Moyenne | Ouvert |
+| DEBT-25 | `vite.config.js` | Le seuil de couverture des lignes a été baissé de 57 à 55 % pendant l'issue #5 : Prettier découpe les longues lignes, ce qui change le calcul | Un seuil baissé laisse passer du code moins testé | Faible | Petit | Basse | Corrigé (issue #13) : les seuils sont remontés à 63 / 59 / 57 / 63, avec une petite marge car la couverture d'App varie de quelques centièmes à cause des minuteries (ADR 004) |
+| DEBT-26 | `soundManager.js` | Bug : les effets sonores des combats (coup, mort du monstre, montée de niveau) ne s'entendent jamais, et la musique du menu reste faible même au volume maximum. Constaté pendant l'issue #13 sur le code d'origine, donc antérieur à la refacto | Le jeu perd tout son retour sonore | Moyen | Moyen | Moyenne | Ouvert |
+| DEBT-27 | `App.jsx`, `jouerLesEvenements` | Les sons et animations d'un coup réussi sont encore lancés depuis l'intérieur de `setSkills`, comme dans le code d'origine. En mode strict, React peut appeler cette fonction deux fois | Risque de son ou d'animation joué deux fois | Faible | Petit | Basse | Ouvert (dette résiduelle : comportement d'origine gardé pour ne pas changer le jeu pendant la refacto) |
+| DEBT-28 | `constants/gameData.jsx`, `gameUtils.js` | Après la traduction (#27), restent en anglais : les noms des monstres et des thèmes, et les mots à lire et à écrire des mini-jeux (le micro écoute en anglais). Voir ADR 006 | Un enfant qui ne lit pas l'anglais ne peut pas jouer à la lecture ni à l'écriture | Moyen | Moyen | Moyenne | Ouvert |
 
 ---
 
@@ -125,8 +128,8 @@ On a classé chaque problème selon son impact (à quel point c'est grave) et sa
 | | Probabilité faible | Probabilité moyenne | Probabilité forte |
 |---|---|---|---|
 | Impact fort | DEBT-04 | DEBT-03, DEBT-16 | DEBT-01, DEBT-02, DEBT-13, DEBT-18 |
-| Impact moyen | DEBT-15, DEBT-22 | DEBT-05, DEBT-06, DEBT-07, DEBT-14, DEBT-17, DEBT-23 | DEBT-08, DEBT-10, DEBT-11 |
-| Impact faible | DEBT-19, DEBT-24 | DEBT-12, DEBT-20, DEBT-21 | DEBT-09 |
+| Impact moyen | DEBT-15, DEBT-22 | DEBT-05, DEBT-06, DEBT-07, DEBT-14, DEBT-17, DEBT-23 | DEBT-08, DEBT-10, DEBT-11, DEBT-26, DEBT-28 |
+| Impact faible | DEBT-19, DEBT-24, DEBT-25, DEBT-27 | DEBT-12, DEBT-20, DEBT-21 | DEBT-09 |
 
 L'idée c'est de commencer par la case en haut à droite.
 
@@ -157,6 +160,7 @@ L'idée c'est de commencer par la case en haut à droite.
 | Projet reçu (`4ff8704`) | 0 % / 0 % | 14 (pire : 107) | 5,95 % (9 copies) | 1 492 |
 | Après l'issue #11 | 55,62 % / 51,42 % | 14 | 2,02 % (6 copies) | 1 652 |
 | Après les issues #12 et #16 | 57,69 % / 54,06 % | 14 | 1,65 % (5 copies) | 1 635 |
+| Après l'issue #13 | 63,94 % / 59,58 % | 13 | 1,55 % (5 copies) | 1 406 |
 
 PR qui ont fait bouger ces chiffres :
 - #10 : suppression du code mort (DEBT-19), la duplication passe de 5,95 % à 1,69 %
@@ -164,5 +168,6 @@ PR qui ont fait bouger ces chiffres :
 - #11 : module de sauvegarde (DEBT-05, DEBT-07), un clone en plus dans les tests, regroupé dans la #12
 - #16 (Gaspard) : module du micro testé à 100 % (DEBT-13, DEBT-07, DEBT-12), la complexité de `SkillCard` passe de 107 à 110
 - #12 : hasard et date injectés (DEBT-08 en partie), préparation des tests regroupée, le clone des tests disparaît
+- #13 : logique des coups sortie dans `src/logic/combat.js`, 2 tests de caractérisation (montée de niveau, mort), un warning de complexité en moins, couverture +6 points
 
 Ce qu'on en retient : la couverture est passée de 0 à 55 % et la duplication a été divisée par 3. La complexité n'a pas encore bougé : c'est l'objet des issues #12 à #15.

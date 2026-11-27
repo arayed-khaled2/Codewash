@@ -24,6 +24,8 @@ Au moment d'un tag de version (`git tag vX.Y`), la section **Non publié** devie
 - Module `src/utils/hasard.js` (choisirAuHasard, entierEntre), testé à 100 % (DEBT-08, #12)
 - Mesure de la taille du build du projet reçu (`docs/metrics/before-build.txt`), base pour la feature Performance (#12)
 - Scripts d'installation `scripts/setup.sh` (Linux, macOS, WSL) et `scripts/setup.ps1` (Windows), et commande `npm run check` qui fait les mêmes vérifications que la CI (#26)
+- Tests de caractérisation de la montée de niveau et de la mort, et 17 tests de la logique du combat (#13)
+- `docs/ARCHITECTURE.md` (vue d'ensemble et schémas) et `docs/RUNBOOK.md` (que faire quand ça casse) (#21)
 - Traduction : bouton 🌐 dans le menu principal, jeu disponible en anglais et en français, langue sauvegardée. Une langue s'ajoute avec un seul fichier JSON (`docs/AJOUTER_UNE_LANGUE.md`, ADR 006) (DEBT-11, #27)
 
 ### Modifié
@@ -32,10 +34,13 @@ Au moment d'un tag de version (`git tag vX.Y`), la section **Non publié** devie
 - La préparation commune des tests d'App est regroupée dans `preparerLeJeu.js` (#12)
 - README réécrit : démarrage rapide, commandes, dépannage (#26)
 - Node 22 partout (`.nvmrc`, CI, `engines` dans `package.json`) (DEBT-23, #26)
+- La logique d'un coup réussi (dégâts, XP, niveaux, badges, nouveaux monstres) est sortie de `handleSuccessHit` dans des fonctions pures `src/logic/combat.js`, et les sons et animations sont joués à partir d'événements (DEBT-02, DEBT-06, DEBT-08, #13)
+- Seuils de couverture remontés à 63 / 59 / 57 / 63, et 13 warnings de complexité au maximum au lieu de 14 (DEBT-25, #13)
 - Le `.exe` Windows n'est plus construit à chaque push, seulement sur un tag `v*` ou à la main (DEBT-17, ADR 005)
 - `docs/MICROPHONE_FEATURE.md` corrigé : le micro ne marche pas dans la version .exe (DEBT-13, #16)
 
 ### Corrigé
+- Les bruitages (coups, monstres, montée de niveau, jeu de mémoire) sont enfin joués : les fichiers étaient rangés dans `ui/ui/` et `mob/mob/`, et deux sons n'existaient pas. Un son impossible à jouer est maintenant signalé dans la console (DEBT-26, #48)
 - Le premier lancement n'affiche plus de fausses erreurs de sauvegarde dans la console (DEBT-07, #11)
 - Changer de profil ne mélange plus les stats et la bordure entre les profils (DEBT-03, #8)
 - Une sauvegarde corrompue ne donne plus un écran blanc : le jeu repart avec les valeurs par défaut (DEBT-04, #9)
