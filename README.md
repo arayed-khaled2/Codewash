@@ -42,6 +42,8 @@ npm ci       # installe exactement les versions du package-lock.json
 | `npm run lint` | Vérifie le code avec ESLint |
 | `npm run format` | Formate le code avec Prettier |
 | `npm run check` | Fait tout ce que fait la CI : format, lint, build, tests et couverture. À lancer avant chaque PR |
+| `npm run measure:perf` | Mesure le poids de la musique, des images et du build (voir docs/PERFORMANCE.md) |
+| `npm run bug-server` | Lance un petit serveur qui reçoit les rapports de bug (voir docs/SIGNALEMENT_DE_BUGS.md) |
 
 ## Changer de langue
 
@@ -90,6 +92,10 @@ docs/                  # Documentation
 | [docs/MICROPHONE_FEATURE.md](docs/MICROPHONE_FEATURE.md) | Fonctionnement et limites du micro |
 | [docs/AJOUTER_UNE_LANGUE.md](docs/AJOUTER_UNE_LANGUE.md) | Ajouter une langue au jeu, sans écrire de code |
 | [docs/SIGNALEMENT_DE_BUGS.md](docs/SIGNALEMENT_DE_BUGS.md) | Envoyer un rapport de bug, choisir qui le reçoit, vérifier la réception |
+| [docs/PERFORMANCE.md](docs/PERFORMANCE.md) | Ce qui ralentissait le jeu, ce qui a été fait, mesures avant/après |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Vue d'ensemble du code en 5 minutes |
+| [docs/RUNBOOK.md](docs/RUNBOOK.md) | Que faire quand ça casse pendant une journée de classe |
+| [CHANGELOG.md](CHANGELOG.md) | Tout ce qui a changé depuis la version reçue |
 
 ## Problèmes connus
 

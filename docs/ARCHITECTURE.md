@@ -54,6 +54,7 @@ flowchart TD
 | `services/storage.js` | Lecture et écriture de la sauvegarde | Oui |
 | `utils/soundManager.js` | Musique et bruitages | En partie (le son est coupé dans les tests) |
 | `utils/speechRecognition.js` | Micro du jeu de lecture, messages d'erreur pour le joueur | Oui, 100 % |
+| `services/preload.js`, `components/DemarrageDuJeu.jsx` | Écran de chargement : précharge les images du démarrage, affiche le pourcentage et le temps restant (ADR 008) | Oui |
 | `services/bugReport.js`, `services/errorLog.js` | Construction et envoi des rapports de bug, journal des dernières erreurs (ADR 007) | Oui, avec un test de bout en bout sur un vrai serveur |
 | `electron/main.cjs` | Ouvre la fenêtre de la version bureau | Non |
 

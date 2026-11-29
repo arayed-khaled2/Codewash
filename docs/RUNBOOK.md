@@ -69,7 +69,10 @@ Dans le `.exe`, la console (F12) est désactivée. Pour voir les erreurs, reprod
 
 **Tout de suite** : fermer les autres onglets et applications, relancer le jeu.
 
-**Ensuite** : noter le mini-jeu et le moment où ça rame, et ouvrir une issue.
+**Ensuite** :
+1. Ouvrir la console (F12) : la ligne `[performance] Jeu prêt en … ms` donne la durée du démarrage sur ce poste.
+2. Si le démarrage est long, vérifier la connexion : l'écran de chargement attend au plus 10 s, puis le jeu démarre quand même.
+3. Noter le mini-jeu et le moment où ça rame, et ouvrir une issue. La méthode de mesure est dans [PERFORMANCE.md](PERFORMANCE.md).
 
 ## 7. La CI est rouge
 

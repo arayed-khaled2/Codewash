@@ -1,0 +1,7 @@
+Mesures de performance, 2026-11-29
+Images du démarrage                      0.89 Mo
+Musique (public/assets/sounds/bgm)       9.53 Mo
+Images animées (GIF + WebP)              13.20 Mo
+Tout public/assets                       37.56 Mo
+Build : JavaScript (dist)                0.38 Mo
+Build : CSS (dist)                       0.06 Mo
