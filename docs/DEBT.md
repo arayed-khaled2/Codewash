@@ -118,6 +118,7 @@ Pour l'effort on a fait simple : petit = quelques heures, moyen = à peu près u
 | DEBT-26 | `soundManager.js` | Bug : les effets sonores des combats (coup, mort du monstre, montée de niveau) ne s'entendent jamais, et la musique du menu reste faible même au volume maximum. Constaté pendant l'issue #13 sur le code d'origine, donc antérieur à la refacto | Le jeu perd tout son retour sonore | Moyen | Moyen | Moyenne | Corrigé (issue #48) : fichiers rangés dans ui/ et mob/, sons inexistants remplacés, erreurs de lecture signalées dans la console |
 | DEBT-27 | `App.jsx`, `jouerLesEvenements` | Les sons et animations d'un coup réussi sont encore lancés depuis l'intérieur de `setSkills`, comme dans le code d'origine. En mode strict, React peut appeler cette fonction deux fois | Risque de son ou d'animation joué deux fois | Faible | Petit | Basse | Ouvert (dette résiduelle : comportement d'origine gardé pour ne pas changer le jeu pendant la refacto) |
 | DEBT-28 | `constants/gameData.jsx`, `gameUtils.js` | Après la traduction (#27), restent en anglais : les noms des monstres et des thèmes, et les mots à lire et à écrire des mini-jeux (le micro écoute en anglais). Voir ADR 006 | Un enfant qui ne lit pas l'anglais ne peut pas jouer à la lecture ni à l'écriture | Moyen | Moyen | Moyenne | Ouvert |
+| DEBT-29 | `services/trivia.js` | Les questions du quiz viennent de l'API Open Trivia DB, qui n'existe qu'en anglais : elles restent en anglais quand le jeu est en français (#17, ADR 007) | Un enfant qui ne lit pas l'anglais ne peut pas jouer au quiz | Moyen | Gros | Basse | Accepté (contrainte de l'API imposée par le sujet) |
 
 ---
 
@@ -128,7 +129,7 @@ On a classé chaque problème selon son impact (à quel point c'est grave) et sa
 | | Probabilité faible | Probabilité moyenne | Probabilité forte |
 |---|---|---|---|
 | Impact fort | DEBT-04 | DEBT-03, DEBT-16 | DEBT-01, DEBT-02, DEBT-13, DEBT-18 |
-| Impact moyen | DEBT-15, DEBT-22 | DEBT-05, DEBT-06, DEBT-07, DEBT-14, DEBT-17, DEBT-23 | DEBT-08, DEBT-10, DEBT-11, DEBT-26, DEBT-28 |
+| Impact moyen | DEBT-15, DEBT-22 | DEBT-05, DEBT-06, DEBT-07, DEBT-14, DEBT-17, DEBT-23 | DEBT-08, DEBT-10, DEBT-11, DEBT-26, DEBT-28, DEBT-29 |
 | Impact faible | DEBT-19, DEBT-24, DEBT-25, DEBT-27 | DEBT-12, DEBT-20, DEBT-21 | DEBT-09 |
 
 L'idée c'est de commencer par la case en haut à droite.
