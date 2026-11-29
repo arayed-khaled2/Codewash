@@ -34,6 +34,8 @@ Au moment d'un tag de version (`git tag vX.Y`), la section **Non publié** devie
 - Traduction : bouton 🌐 dans le menu principal, jeu disponible en anglais et en français, langue sauvegardée. Une langue s'ajoute avec un seul fichier JSON (`docs/AJOUTER_UNE_LANGUE.md`, ADR 006) (DEBT-11, #27)
 
 ### Modifié
+- Passation : guide utilisateur complet (quiz, langue, signaler un bug, écran de chargement), architecture et runbook à jour avec le quiz et la traduction, mesures de fin de projet dans `DEBT.md` (#47)
+- Seuils de couverture remontés à 69 / 63 / 68 / 69 (couverture mesurée : 70,95 % des lignes)
 - Musique en MP3 au lieu du WAV : 190 Mo -> 9,5 Mo. Images animées réduites et passées en WebP quand c'est plus léger : 35,5 Mo -> 13,2 Mo. Fond d'écran en WebP. `public/assets` passe de 241 Mo à 38 Mo
 - Carrousel plus fluide : plus de flou sur les cartes de côté, transitions de 300 ms au lieu de 500 ms
 - Images chargées à la demande et décodées sans bloquer l'affichage, police chargée dans `index.html`, animations réduites si le système le demande

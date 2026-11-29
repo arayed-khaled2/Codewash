@@ -1,38 +1,70 @@
-  8884 total
-  1406 src/App.jsx
-  1302 src/components/ui/GlobalStyles.jsx
-  1118 src/components/skills/SkillCard.jsx
-   723 src/constants/gameData.jsx
+ 12793 total
+  1478 src/App.jsx
+  1301 src/components/ui/GlobalStyles.jsx
+  1133 src/components/skills/SkillCard.jsx
+   715 src/constants/gameData.jsx
+   464 src/i18n/locales/fr.json
+   464 src/i18n/locales/en.json
    386 src/utils/gameUtils.js
-   373 src/components/drawers/CosmeticsDrawer.jsx
+   380 src/components/drawers/CosmeticsDrawer.jsx
    345 src/constants/achievements.js
-   320 src/components/drawers/MenuDrawer.jsx
-   285 src/utils/soundManager.js
+   343 src/components/drawers/MenuDrawer.jsx
+   294 src/utils/soundManager.js
+   269 src/components/modals/BugReportModal.jsx
+   255 src/services/__tests__/bugReport.test.js
    237 src/__tests__/App.sauvegarde.characterization.test.jsx
    225 src/utils/achievementUtils.js
-   212 src/components/profile/ProfileCard.jsx
+   222 src/components/profile/ProfileCard.jsx
+   209 src/components/__tests__/BugReportModal.test.jsx
+   175 src/services/bugReport.js
    172 src/logic/combat.js
    152 src/logic/__tests__/combat.test.js
    150 src/components/PhantomEvent.jsx
-   132 src/components/ui/ParentalVerificationModal.jsx
-   127 src/utils/__tests__/speechRecognition.test.jsx
-   121 src/components/modals/ResetModal.jsx
+   137 src/components/ui/ParentalVerificationModal.jsx
+   132 src/services/__tests__/preload.test.js
+   128 src/utils/__tests__/speechRecognition.test.jsx
+   128 src/components/modals/ResetModal.jsx
+   127 src/components/games/TriviaGame.jsx
+   127 src/components/drawers/SettingsDrawer.jsx
+   126 src/services/__tests__/trivia.test.js
+   126 src/i18n/__tests__/i18n.test.js
    120 src/__tests__/App.combat.characterization.test.jsx
-   118 src/components/drawers/SettingsDrawer.jsx
+   114 src/services/__tests__/storage.test.js
+   112 src/i18n/__tests__/I18nProvider.test.jsx
+    99 src/services/__tests__/errorLog.test.js
     98 src/utils/__tests__/combat.characterization.test.js
     98 src/components/ui/PixelHeart.jsx
-    87 src/services/__tests__/storage.test.js
+    97 src/components/__tests__/DemarrageDuJeu.test.jsx
+    89 src/components/games/__tests__/TriviaGame.test.jsx
+    89 src/components/drawers/BugReportContactSettings.jsx
+    84 src/services/trivia.js
+    83 src/services/preload.js
+    79 src/services/storage.js
+    78 src/components/ui/AchievementToast.jsx
     77 src/utils/__tests__/hasard.test.js
-    74 src/components/ui/AchievementToast.jsx
-    70 src/utils/speechRecognition.js
+    72 src/i18n/i18n.js
+    71 src/utils/speechRecognition.js
+    68 src/logic/__tests__/quiz.test.js
     65 src/components/ui/MobWithAura.jsx
-    63 src/services/storage.js
+    62 src/services/questionsDeSecours.json
+    60 src/components/ui/LanguageMenu.jsx
+    58 src/i18n/__tests__/content.test.js
+    56 src/utils/__tests__/sons.test.js
+    53 src/services/errorLog.js
+    45 src/__tests__/ressources.test.js
     42 src/utils/mobDisplayUtils.js
-    37 src/constants/assets.js
+    38 src/logic/quiz.js
+    38 src/components/DemarrageDuJeu.jsx
+    37 src/components/ui/SafeImage.jsx
+    36 src/i18n/I18nProvider.jsx
+    36 src/components/ui/LoadingScreen.jsx
+    35 src/components/games/TriviaCard.jsx
+    31 src/__tests__/App.quiz.test.jsx
     30 src/utils/__tests__/gameUtils.test.js
     28 src/__tests__/preparerLeJeu.js
+    28 src/i18n/content.js
     26 src/utils/__tests__/date.test.js
-    25 src/components/ui/SafeImage.jsx
-    21 src/components/modals/BugReportModal.jsx
-    10 src/main.jsx
-     9 src/utils/hasard.js
+    21 src/main.jsx
+    19 src/utils/hasard.js
+    11 src/i18n/context.js
+    10 src/i18n/useTranslation.js

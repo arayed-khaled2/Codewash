@@ -19,12 +19,14 @@ flowchart TD
         Modals[modals/<br/>reset, bug report]
         Profile[profile/ProfileCard.jsx]
         Ui[ui/<br/>cœurs, toasts, images]
+        Quiz[games/TriviaGame.jsx<br/>quiz]
     end
 
     subgraph Logique[Logique pure - src/logic, src/utils et src/constants]
         GameUtils[gameUtils.js<br/>XP, dégâts, monstres, défis]
         Combat[logic/combat.js<br/>coup réussi, XP, niveaux, badges]
         Hasard[utils/hasard.js<br/>tirages au hasard]
+        QuizLogique[logic/quiz.js<br/>déroulement du quiz]
         Achievements[achievementUtils.js<br/>succès]
         Constants[constants/<br/>données du jeu, succès, assets]
     end
@@ -34,11 +36,13 @@ flowchart TD
         Sound[utils/soundManager.js<br/>musique et bruitages]
         Speech[utils/speechRecognition.js<br/>micro]
         Bugs[services/bugReport.js<br/>rapports de bug]
+        Trivia[services/trivia.js<br/>questions du quiz]
     end
 
     App --> UI
     App --> Logique
     App --> IO
+    App --> I18n[i18n/<br/>traduction en / fr]
     SkillCard --> Constants
     SkillCard --> Sound
 ```
@@ -56,6 +60,8 @@ flowchart TD
 | `utils/speechRecognition.js` | Micro du jeu de lecture, messages d'erreur pour le joueur | Oui, 100 % |
 | `services/preload.js`, `components/DemarrageDuJeu.jsx` | Écran de chargement : précharge les images du démarrage, affiche le pourcentage et le temps restant (ADR 008) | Oui |
 | `services/bugReport.js`, `services/errorLog.js` | Construction et envoi des rapports de bug, journal des dernières erreurs (ADR 007) | Oui, avec un test de bout en bout sur un vrai serveur |
+| `services/trivia.js`, `logic/quiz.js`, `components/games/` | Quiz : questions de l'API Open Trivia DB (questions de secours sans Internet) et déroulement d'une partie en fonctions pures. En dehors de `SKILL_DATA`, donc sans niveau ni succès (ADR 009) | Oui, 100 % des lignes |
+| `i18n/` | Traduction anglais / français : textes dans `i18n/locales/*.json`, `useTranslation()`, menu `ui/LanguageMenu.jsx` (ADR 006) | Oui, un test vérifie que les langues ont les mêmes clés |
 | `electron/main.cjs` | Ouvre la fenêtre de la version bureau | Non |
 
 ## Ce qui se passe pendant un combat
@@ -99,6 +105,7 @@ Dans la version `.exe`, le `localStorage` est rangé par Electron dans le dossie
 | Rapports de bug | `services/bugReport.js` (fetch, téléchargement, mail) | on passe de faux outils à `envoyerRapport`, ou on démarre le vrai serveur `scripts/bug-report-receiver.mjs` |
 | Hasard | `utils/hasard.js`, et un paramètre `hasard` dans `gameUtils.js` et `logic/combat.js` (#12) | on passe un faux hasard, par exemple `() => 0`. Les tests d'App figent encore `Math.random` |
 | Date | `dateDuJour(maintenant)` dans `achievementUtils.js` (#12) | on passe une fausse date |
+| Questions du quiz | `services/trivia.js` (fetch vers opentdb.com, attente de 5 s, hasard) | on passe de faux `envoyer`, `attendre` et `hasard` à `chargerQuestions` |
 | Réseau | reconnaissance vocale (serveurs Google), images de secours | non testé |
 
 ## Comment c'est vérifié

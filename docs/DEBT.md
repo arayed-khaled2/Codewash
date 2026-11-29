@@ -168,7 +168,7 @@ L'idée c'est de commencer par la case en haut à droite.
 | Après l'issue #13 | 63,94 % / 59,58 % | 13 | 1,55 % (5 copies) | 1 406 |
 | Après l'issue #27 (traduction) | 59,30 % / 55,04 % | 13 | non remesurée | 1 460 |
 | Après l'issue #28 (signalement de bugs) | 68,51 % / 62,69 % | 13 | non remesurée | 1 464 |
-| Après la feature Performance | à remplir avec `npm run test:coverage` | 13 | à remplir avec `./scripts/measure.sh` | 1 466 |
+| Après la Performance (#18) et le quiz (#17) : fin du projet | 70,95 % / 64,77 % | 13 (pire : 107) | 0,94 % (6 copies) | 1 478 |
 
 PR qui ont fait bouger ces chiffres :
 - #10 : suppression du code mort (DEBT-19), la duplication passe de 5,95 % à 1,69 %
@@ -201,3 +201,4 @@ Ce qui reste ouvert, par ordre de priorité, et pourquoi on ne l'a pas fait.
 
 Les dettes **acceptées** (on a choisi de vivre avec) : DEBT-22, la CI sur un mirror privé, car GitHub Actions n'est pas disponible sur l'organisation Epitech (ADR 002).
 
+Hors dette numérotée : `ProfileCard` et `MobWithAura` ont une complexité de 11 (limite : 10). C'est un petit refacto, laissé dans l'issue #39.

@@ -16,7 +16,7 @@ export default defineConfig({
             // Lignes passées de 57 à 55 (#5) : Prettier a découpé les longues lignes, donc le même
             // code compte plus de lignes. Mêmes tests, même code testé (55,76 % après formatage).
             // Remontés après #16 (micro testé à 100 %) : 57,51 % de lignes.
-            thresholds: { statements: 66, branches: 61, functions: 64, lines: 66 },
+            thresholds: { statements: 69, branches: 63, functions: 68, lines: 69 },
         },
     },
 });

@@ -86,6 +86,7 @@ docs/                  # Documentation
 
 | Document | Contenu |
 |---|---|
+| [Guide utilisateur](docs/GUIDE_UTILISATEUR.md) | Comment jouer : quiz, langue, signaler un bug |
 | [docs/DEBT.md](docs/DEBT.md) | Registre de dette : carte du code, problèmes connus, mesures, plan |
 | [docs/adr/](docs/adr/README.md) | Décisions d'architecture et leurs raisons |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Comment on travaille : branches, commits, PR, CI |
@@ -102,4 +103,4 @@ docs/                  # Documentation
 - Le micro du jeu de lecture ne marche pas dans la version `.exe` (DEBT-13).
 - `App.jsx` concentre encore la plupart de l'état et de la logique du jeu (DEBT-01).
 
-La liste complète est dans le [registre de dette](docs/DEBT.md).
+La liste complète est dans le [registre de dette](docs/DEBT.md).

@@ -102,6 +102,15 @@ Dans le `.exe`, la console (F12) est désactivée. Pour voir les erreurs, reprod
 3. Pour reproduire avec la même progression : copier les valeurs de `sauvegarde` dans le `localStorage` d'un navigateur de test (console F12).
 4. Si l'envoi ne marche plus : voir [SIGNALEMENT_DE_BUGS.md](SIGNALEMENT_DE_BUGS.md), section « Si l'envoi échoue ».
 
+## 10. Le quiz affiche « Pas d'Internet »
+
+Le quiz prend ses questions sur l'API Open Trivia DB (ADR 009). Quand elle ne répond pas, il joue 10 questions de secours et l'écran le signale.
+
+1. Vérifier la connexion : ouvrir https://opentdb.com/api.php?amount=1 dans le navigateur.
+2. Si la page répond `"response_code":5` ou une erreur 429 : l'API n'accepte qu'une demande toutes les 5 secondes par adresse IP. Le jeu attend déjà 5 s et réessaie une fois. Attendre quelques secondes, puis relancer le quiz.
+3. En développement (`npm run dev`), une erreur 429 dans la console est normale : React lance le chargement deux fois (StrictMode).
+4. Si l'API ferme pour de bon : les questions de secours sont dans `src/services/questionsDeSecours.json`, on peut en ajouter.
+
 ## Après l'incident
 
 - Ouvrir une issue : ce qui s'est passé, comment le reproduire, ce qui a été fait.
