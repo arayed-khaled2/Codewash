@@ -13,6 +13,7 @@ Au moment d'un tag de version (`git tag vX.Y`), la section **Non publié** devie
 - Test `ressources.test.js` : chaque image et chaque son cité dans le code existe dans `public/`
 - CI : rapport de couverture téléchargeable à chaque run, et vérification des vulnérabilités des dépendances du jeu (`npm audit`)
 - Signalement de bugs : bouton 🐞, rapport complet (description, étapes, captures d'écran, sauvegarde, journal d'erreurs), envoyé à un webhook (format Discord), par email ou dans un fichier. Contact réglable dans les Réglages. Serveur de réception `npm run bug-server` et test de bout en bout (ADR 007, `docs/SIGNALEMENT_DE_BUGS.md`) (#28)
+- Nouveau mini-jeu **Quiz** (culture générale) avec l'API Open Trivia DB : carte dans le carrousel, 10 questions, score et étoiles, textes en anglais et en français, questions de secours sans Internet (#17, ADR 009, `docs/GUIDE_UTILISATEUR.md`)
 - Suite de tests (Vitest) lancée avec une seule commande : `npm test` ou `npm run test:coverage`
 - Tests de caractérisation du combat (#6) et de la sauvegarde et des profils (#7), qui figent le comportement reçu
 - CI GitHub Actions sur chaque push et chaque PR : lint, format, build, tests et couverture (sur le mirror privé, voir ADR 002)

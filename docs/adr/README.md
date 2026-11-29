@@ -12,6 +12,7 @@ Un ADR (Architecture Decision Record) explique une décision importante : le pro
 | [006](006-traduction.md) | Traduction avec des fichiers JSON et un petit module maison | Acceptée |
 | [007](007-signalement-de-bugs.md) | Signalement de bugs : webhook configurable, avec l'email et le fichier en secours | Acceptée |
 | [008](008-performance.md) | Performance : écran de chargement immédiat et fichiers allégés | Acceptée |
+| [009](009-quiz-trivia.md) | Quiz : API Open Trivia DB, en dehors des niveaux et des succès | Acceptée |
 
 Pour ajouter un ADR : copier le modèle ci-dessous dans un nouveau fichier numéroté.
 

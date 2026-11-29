@@ -1,0 +1,62 @@
+[
+    {
+        "category": "Animals",
+        "question": "How many legs does a spider have?",
+        "correct_answer": "8",
+        "incorrect_answers": ["6", "10", "4"]
+    },
+    {
+        "category": "Geography",
+        "question": "What is the capital of France?",
+        "correct_answer": "Paris",
+        "incorrect_answers": ["London", "Madrid", "Rome"]
+    },
+    {
+        "category": "Animals",
+        "question": "Which animal is called the King of the Jungle?",
+        "correct_answer": "Lion",
+        "incorrect_answers": ["Tiger", "Elephant", "Giraffe"]
+    },
+    {
+        "category": "Science",
+        "question": "Which planet do we live on?",
+        "correct_answer": "Earth",
+        "incorrect_answers": ["Mars", "Venus", "Jupiter"]
+    },
+    {
+        "category": "Math",
+        "question": "How many sides does a triangle have?",
+        "correct_answer": "3",
+        "incorrect_answers": ["4", "5", "6"]
+    },
+    {
+        "category": "Nature",
+        "question": "What color are most plant leaves?",
+        "correct_answer": "Green",
+        "incorrect_answers": ["Blue", "Red", "Purple"]
+    },
+    {
+        "category": "Animals",
+        "question": "What do bees make?",
+        "correct_answer": "Honey",
+        "incorrect_answers": ["Milk", "Juice", "Bread"]
+    },
+    {
+        "category": "Geography",
+        "question": "Which is the largest ocean on Earth?",
+        "correct_answer": "Pacific Ocean",
+        "incorrect_answers": ["Atlantic Ocean", "Indian Ocean", "Arctic Ocean"]
+    },
+    {
+        "category": "Math",
+        "question": "How many minutes are in one hour?",
+        "correct_answer": "60",
+        "incorrect_answers": ["30", "100", "24"]
+    },
+    {
+        "category": "Science",
+        "question": "What gas do plants take in from the air?",
+        "correct_answer": "Carbon dioxide",
+        "incorrect_answers": ["Oxygen", "Helium", "Nitrogen"]
+    }
+]

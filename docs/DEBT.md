@@ -122,6 +122,7 @@ Pour l'effort on a fait simple : petit = quelques heures, moyen = à peu près u
 | DEBT-30 | `GlobalStyles.jsx` (`body { overflow: hidden }`), boutons du bas dans `App.jsx` | Sur une petite fenêtre, le bouton de signalement de bugs et les cœurs sont sous le bord de l'écran, et on ne peut pas faire défiler la page pour les voir. Comportement du projet reçu, trouvé en testant l'issue #28 | Le joueur ne trouve pas le bouton bug sans dézoomer (Ctrl et -) | Moyen | Petit | Moyenne | Ouvert |
 | DEBT-31 | `constants/gameData.jsx`, thèmes kpop, pokemon et spy | 4 images citées par les thèmes n'ont jamais existé (`kpop_memorycard.jpg`, `pokemon_memorycard.jpg`, `spy_logo.png`, `spy_memorycard.jpg`). Trouvé par le test `ressources.test.js` (feature Performance), qui les liste comme exceptions connues | Images de secours (📦) dans ces thèmes | Faible | Petit | Basse | Ouvert (à régler avec la feature Thèmes) |
 | DEBT-32 | `public/assets`, `SkillCard.jsx` | Reste de la feature Performance : bruitages des monstres encore en WAV (9 Mo), 3 animations qui ne se réduisent pas bien (`phantom`, `blaze`, `axolotl_brown`), toutes les cartes du carrousel redessinées à chaque changement, police chargée depuis Google Fonts (voir docs/PERFORMANCE.md) | Démarrage et carrousel encore améliorables | Faible | Moyen | Basse | Ouvert |
+| DEBT-33 | `services/trivia.js` | Les questions du quiz viennent de l'API Open Trivia DB, qui n'existe qu'en anglais : elles restent en anglais quand le jeu est en français (#17, ADR 009) | Un enfant qui ne lit pas l'anglais ne peut pas jouer au quiz | Moyen | Gros | Basse | Accepté (contrainte de l'API imposée par le sujet) |
 
 ---
 
@@ -132,7 +133,7 @@ On a classé chaque problème selon son impact (à quel point c'est grave) et sa
 | | Probabilité faible | Probabilité moyenne | Probabilité forte |
 |---|---|---|---|
 | Impact fort | DEBT-04 | DEBT-03, DEBT-16 | DEBT-01, DEBT-02, DEBT-13, DEBT-18 |
-| Impact moyen | DEBT-15, DEBT-22 | DEBT-05, DEBT-06, DEBT-07, DEBT-14, DEBT-17, DEBT-23 | DEBT-08, DEBT-10, DEBT-11, DEBT-26, DEBT-28, DEBT-30 |
+| Impact moyen | DEBT-15, DEBT-22 | DEBT-05, DEBT-06, DEBT-07, DEBT-14, DEBT-17, DEBT-23 | DEBT-08, DEBT-10, DEBT-11, DEBT-26, DEBT-28, DEBT-30, DEBT-33 |
 | Impact faible | DEBT-19, DEBT-24, DEBT-25, DEBT-27, DEBT-29, DEBT-31 | DEBT-12, DEBT-20, DEBT-21, DEBT-32 | DEBT-09 |
 
 L'idée c'est de commencer par la case en haut à droite.
