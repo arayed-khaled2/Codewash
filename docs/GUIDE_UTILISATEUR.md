@@ -18,3 +18,20 @@ Ce guide explique comment trouver et utiliser chaque fonctionnalité ajoutée au
 - Sans Internet, un message orange l'indique, et le quiz utilise 10 questions intégrées au jeu.
 - Le chargement peut prendre quelques secondes : le site n'accepte qu'une demande toutes les 5 secondes.
 - Le quiz est un jeu à part : il ne fait pas gagner de niveaux ni de succès.
+
+## Changer de langue
+
+Cliquer sur le bouton **🌐** en haut à droite de l'écran principal, puis choisir la langue. Le choix est gardé au prochain lancement.
+Au premier lancement, le jeu prend la langue du navigateur s'il la connaît, sinon l'anglais.
+Langues disponibles : anglais, français. Pour en ajouter une : [docs/AJOUTER_UNE_LANGUE.md](AJOUTER_UNE_LANGUE.md).
+
+## Signaler un bug
+
+Cliquer sur le bouton **🐞** en bas à droite, décrire le problème et ajouter des captures si besoin. Le rapport contient aussi la sauvegarde et le journal d'erreurs du jeu.
+Pour choisir qui reçoit les rapports (Discord, un serveur ou un email) : Réglages > Rapports de bug. Tout est expliqué dans [docs/SIGNALEMENT_DE_BUGS.md](SIGNALEMENT_DE_BUGS.md).
+
+Le détail (ce que contient un rapport, qui le reçoit) est dans [Signalement de bugs](SIGNALEMENT_DE_BUGS.md).
+
+## Au lancement : l'écran de chargement
+
+Au démarrage, un écran affiche le pourcentage de chargement et le temps restant pendant que les images se préparent. Le détail est dans [Performance](PERFORMANCE.md).
