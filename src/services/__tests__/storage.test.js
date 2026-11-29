@@ -10,6 +10,8 @@ import {
     lireCouleurBordure,
     lireLangue,
     ecrireLangue,
+    lireContactBug,
+    ecrireContactBug,
 } from '../storage';
 
 // Tests unitaires du module de sauvegarde (issue #11)
@@ -97,5 +99,16 @@ describe('langue (issue #27)', () => {
         ecrireLangue('fr');
         expect(lireLangue()).toBe('fr');
         expect(localStorage.getItem(CLES.langue)).toBe('fr');
+    });
+});
+
+describe('contact des rapports de bug (issue #28)', () => {
+    it('est vide par défaut', () => {
+        expect(lireContactBug()).toEqual({ url: '', email: '' });
+    });
+
+    it('est sauvegardé sans espaces autour', () => {
+        ecrireContactBug({ url: ' https://x.example/hook ', email: ' prof@ecole.fr ' });
+        expect(lireContactBug()).toEqual({ url: 'https://x.example/hook', email: 'prof@ecole.fr' });
     });
 });

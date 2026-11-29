@@ -118,6 +118,7 @@ Pour l'effort on a fait simple : petit = quelques heures, moyen = à peu près u
 | DEBT-26 | `soundManager.js` | Bug : les effets sonores des combats (coup, mort du monstre, montée de niveau) ne s'entendent jamais, et la musique du menu reste faible même au volume maximum. Constaté pendant l'issue #13 sur le code d'origine, donc antérieur à la refacto | Le jeu perd tout son retour sonore | Moyen | Moyen | Moyenne | Ouvert |
 | DEBT-27 | `App.jsx`, `jouerLesEvenements` | Les sons et animations d'un coup réussi sont encore lancés depuis l'intérieur de `setSkills`, comme dans le code d'origine. En mode strict, React peut appeler cette fonction deux fois | Risque de son ou d'animation joué deux fois | Faible | Petit | Basse | Ouvert (dette résiduelle : comportement d'origine gardé pour ne pas changer le jeu pendant la refacto) |
 | DEBT-28 | `constants/gameData.jsx`, `gameUtils.js` | Après la traduction (#27), restent en anglais : les noms des monstres et des thèmes, et les mots à lire et à écrire des mini-jeux (le micro écoute en anglais). Voir ADR 006 | Un enfant qui ne lit pas l'anglais ne peut pas jouer à la lecture ni à l'écriture | Moyen | Moyen | Moyenne | Ouvert |
+| DEBT-29 | `services/bugReport.js`, réglage du contact | L'adresse du webhook des rapports de bug est stockée dans le navigateur : on peut la lire avec les outils de développement et envoyer de faux rapports. Aucune limite d'envoi non plus. Trouvé pendant l'issue #28 (ADR 007) | Spam possible dans le salon ou le serveur qui reçoit les rapports | Faible | Moyen | Basse | Ouvert |
 
 ---
 
@@ -129,7 +130,7 @@ On a classé chaque problème selon son impact (à quel point c'est grave) et sa
 |---|---|---|---|
 | Impact fort | DEBT-04 | DEBT-03, DEBT-16 | DEBT-01, DEBT-02, DEBT-13, DEBT-18 |
 | Impact moyen | DEBT-15, DEBT-22 | DEBT-05, DEBT-06, DEBT-07, DEBT-14, DEBT-17, DEBT-23 | DEBT-08, DEBT-10, DEBT-11, DEBT-26, DEBT-28 |
-| Impact faible | DEBT-19, DEBT-24, DEBT-25, DEBT-27 | DEBT-12, DEBT-20, DEBT-21 | DEBT-09 |
+| Impact faible | DEBT-19, DEBT-24, DEBT-25, DEBT-27, DEBT-29 | DEBT-12, DEBT-20, DEBT-21 | DEBT-09 |
 
 L'idée c'est de commencer par la case en haut à droite.
 

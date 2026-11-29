@@ -1095,7 +1095,11 @@ const App = () => {
                 currentSkills={skills}
             />
             <ResetModal isOpen={isResetOpen} onClose={() => setIsResetOpen(false)} onConfirm={handleReset} />
-            <BugReportModal isOpen={isBugReportOpen} onClose={() => setIsBugReportOpen(false)} />
+            <BugReportModal
+                isOpen={isBugReportOpen}
+                onClose={() => setIsBugReportOpen(false)}
+                profil={currentProfile}
+            />
 
             {/* Top Right Buttons */}
             {/* Button dimensions: p-3 (12px) + icon(48px) + p-3 (12px) + border-2*2 (4px) = 76px + 8px gap = 84px spacing */}

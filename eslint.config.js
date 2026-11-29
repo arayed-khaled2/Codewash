@@ -23,4 +23,10 @@ export default defineConfig([
             complexity: ['warn', 10],
         },
     },
+    {
+        // Scripts lancés avec Node (issue #28 : serveur de réception des rapports de bug)
+        files: ['scripts/**/*.{js,mjs}'],
+        extends: [js.configs.recommended],
+        languageOptions: { globals: { ...globals.node, Request: 'readonly' }, sourceType: 'module' },
+    },
 ]);

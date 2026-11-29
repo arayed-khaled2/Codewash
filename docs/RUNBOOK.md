@@ -92,6 +92,13 @@ Dans le `.exe`, la console (F12) est désactivée. Pour voir les erreurs, reprod
 3. La CI construit le `.exe` et le met dans les Releases (ADR 005).
 4. Ajouter la ligne dans `CHANGELOG.md`.
 
+## 9. Un enfant a signalé un bug
+
+1. Retrouver le rapport là où il a été envoyé : salon Discord, dossier `bug-reports/` du serveur, boîte mail, ou fichier `bug-report-<date>.json` téléchargé sur le poste.
+2. Lire `rapport.json` : la description, les étapes, le profil et la langue. Le fichier `erreurs.txt` donne les dernières erreurs du jeu.
+3. Pour reproduire avec la même progression : copier les valeurs de `sauvegarde` dans le `localStorage` d'un navigateur de test (console F12).
+4. Si l'envoi ne marche plus : voir [SIGNALEMENT_DE_BUGS.md](SIGNALEMENT_DE_BUGS.md), section « Si l'envoi échoue ».
+
 ## Après l'incident
 
 - Ouvrir une issue : ce qui s'est passé, comment le reproduire, ce qui a été fait.

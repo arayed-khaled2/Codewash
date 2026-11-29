@@ -49,6 +49,11 @@ Cliquer sur le bouton **🌐** en haut à droite de l'écran principal, puis cho
 Au premier lancement, le jeu prend la langue du navigateur s'il la connaît, sinon l'anglais.
 Langues disponibles : anglais, français. Pour en ajouter une : [docs/AJOUTER_UNE_LANGUE.md](docs/AJOUTER_UNE_LANGUE.md).
 
+## Signaler un bug
+
+Cliquer sur le bouton **🐞** en bas à droite, décrire le problème et ajouter des captures si besoin. Le rapport contient aussi la sauvegarde et le journal d'erreurs du jeu.
+Pour choisir qui reçoit les rapports (Discord, un serveur ou un email) : Réglages > Rapports de bug. Tout est expliqué dans [docs/SIGNALEMENT_DE_BUGS.md](docs/SIGNALEMENT_DE_BUGS.md).
+
 ## Dépannage
 
 | Symptôme | Cause | Solution |
@@ -84,10 +89,10 @@ docs/                  # Documentation
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Comment on travaille : branches, commits, PR, CI |
 | [docs/MICROPHONE_FEATURE.md](docs/MICROPHONE_FEATURE.md) | Fonctionnement et limites du micro |
 | [docs/AJOUTER_UNE_LANGUE.md](docs/AJOUTER_UNE_LANGUE.md) | Ajouter une langue au jeu, sans écrire de code |
+| [docs/SIGNALEMENT_DE_BUGS.md](docs/SIGNALEMENT_DE_BUGS.md) | Envoyer un rapport de bug, choisir qui le reçoit, vérifier la réception |
 
 ## Problèmes connus
 
-- Le bouton **Bug Report** du menu principal affiche seulement un message (feature en cours).
 - Le micro du jeu de lecture ne marche pas dans la version `.exe` (DEBT-13).
 - `App.jsx` concentre encore la plupart de l'état et de la logique du jeu (DEBT-01).
 
