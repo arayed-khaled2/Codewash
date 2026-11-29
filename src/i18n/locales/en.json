@@ -29,6 +29,12 @@
         "title": "Level Up!",
         "logoAlt": "Game logo"
     },
+    "loading": {
+        "title": "Loading",
+        "progress": "{percent}%",
+        "timeLeft": "about {seconds} s left",
+        "starting": "Starting..."
+    },
     "lootbox": {
         "levelReached": "LEVEL {level} REACHED!",
         "unlocked": "Unlocked",

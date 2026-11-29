@@ -29,6 +29,12 @@
         "title": "Level Up !",
         "logoAlt": "Logo du jeu"
     },
+    "loading": {
+        "title": "Chargement",
+        "progress": "{percent} %",
+        "timeLeft": "encore environ {seconds} s",
+        "starting": "Démarrage..."
+    },
     "lootbox": {
         "levelReached": "NIVEAU {level} ATTEINT !",
         "unlocked": "Débloqué",
