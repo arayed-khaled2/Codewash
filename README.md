@@ -42,12 +42,19 @@ npm ci       # installe exactement les versions du package-lock.json
 | `npm run lint` | Vérifie le code avec ESLint |
 | `npm run format` | Formate le code avec Prettier |
 | `npm run check` | Fait tout ce que fait la CI : format, lint, build, tests et couverture. À lancer avant chaque PR |
+| `npm run measure:perf` | Mesure le poids de la musique, des images et du build (voir docs/PERFORMANCE.md) |
+| `npm run bug-server` | Lance un petit serveur qui reçoit les rapports de bug (voir docs/SIGNALEMENT_DE_BUGS.md) |
 
 ## Changer de langue
 
 Cliquer sur le bouton **🌐** en haut à droite de l'écran principal, puis choisir la langue. Le choix est gardé au prochain lancement.
 Au premier lancement, le jeu prend la langue du navigateur s'il la connaît, sinon l'anglais.
 Langues disponibles : anglais, français. Pour en ajouter une : [docs/AJOUTER_UNE_LANGUE.md](docs/AJOUTER_UNE_LANGUE.md).
+
+## Signaler un bug
+
+Cliquer sur le bouton **🐞** en bas à droite, décrire le problème et ajouter des captures si besoin. Le rapport contient aussi la sauvegarde et le journal d'erreurs du jeu.
+Pour choisir qui reçoit les rapports (Discord, un serveur ou un email) : Réglages > Rapports de bug. Tout est expliqué dans [docs/SIGNALEMENT_DE_BUGS.md](docs/SIGNALEMENT_DE_BUGS.md).
 
 ## Dépannage
 
@@ -84,10 +91,14 @@ docs/                  # Documentation
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Comment on travaille : branches, commits, PR, CI |
 | [docs/MICROPHONE_FEATURE.md](docs/MICROPHONE_FEATURE.md) | Fonctionnement et limites du micro |
 | [docs/AJOUTER_UNE_LANGUE.md](docs/AJOUTER_UNE_LANGUE.md) | Ajouter une langue au jeu, sans écrire de code |
+| [docs/SIGNALEMENT_DE_BUGS.md](docs/SIGNALEMENT_DE_BUGS.md) | Envoyer un rapport de bug, choisir qui le reçoit, vérifier la réception |
+| [docs/PERFORMANCE.md](docs/PERFORMANCE.md) | Ce qui ralentissait le jeu, ce qui a été fait, mesures avant/après |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Vue d'ensemble du code en 5 minutes |
+| [docs/RUNBOOK.md](docs/RUNBOOK.md) | Que faire quand ça casse pendant une journée de classe |
+| [CHANGELOG.md](CHANGELOG.md) | Tout ce qui a changé depuis la version reçue |
 
 ## Problèmes connus
 
-- Le bouton **Bug Report** du menu principal affiche seulement un message (feature en cours).
 - Le micro du jeu de lecture ne marche pas dans la version `.exe` (DEBT-13).
 - `App.jsx` concentre encore la plupart de l'état et de la logique du jeu (DEBT-01).
 

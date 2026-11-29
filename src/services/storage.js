@@ -19,6 +19,7 @@ export const CLES = {
     bordure: (profil) => `borderEffect_p${profil}`,
     couleurBordure: (profil) => `borderColor_p${profil}`,
     langue: 'language_v1', // issue #27 : langue choisie, commune à tous les profils
+    contactBug: 'bugReportContact_v1', // issue #28 : où envoyer les rapports de bug
 };
 
 export const NOMS_PAR_DEFAUT = { 1: 'Player 1', 2: 'Player 2', 3: 'Player 3' };
@@ -68,4 +69,11 @@ export const lireLangue = () => localStorage.getItem(CLES.langue);
 
 export const ecrireLangue = (code) => {
     localStorage.setItem(CLES.langue, code);
+};
+
+// Destinataire des rapports de bug (issue #28) : { url, email }, chaînes vides si rien n'est réglé
+export const lireContactBug = () => ({ url: '', email: '', ...lireJSON(CLES.contactBug, {}) });
+
+export const ecrireContactBug = ({ url, email }) => {
+    ecrireJSON(CLES.contactBug, { url: url.trim(), email: email.trim() });
 };

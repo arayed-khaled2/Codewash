@@ -69,7 +69,10 @@ Dans le `.exe`, la console (F12) est désactivée. Pour voir les erreurs, reprod
 
 **Tout de suite** : fermer les autres onglets et applications, relancer le jeu.
 
-**Ensuite** : noter le mini-jeu et le moment où ça rame, et ouvrir une issue.
+**Ensuite** :
+1. Ouvrir la console (F12) : la ligne `[performance] Jeu prêt en … ms` donne la durée du démarrage sur ce poste.
+2. Si le démarrage est long, vérifier la connexion : l'écran de chargement attend au plus 10 s, puis le jeu démarre quand même.
+3. Noter le mini-jeu et le moment où ça rame, et ouvrir une issue. La méthode de mesure est dans [PERFORMANCE.md](PERFORMANCE.md).
 
 ## 7. La CI est rouge
 
@@ -91,6 +94,13 @@ Dans le `.exe`, la console (F12) est désactivée. Pour voir les erreurs, reprod
 2. Créer un tag : `git tag vX.Y && git push origin vX.Y`.
 3. La CI construit le `.exe` et le met dans les Releases (ADR 005).
 4. Ajouter la ligne dans `CHANGELOG.md`.
+
+## 9. Un enfant a signalé un bug
+
+1. Retrouver le rapport là où il a été envoyé : salon Discord, dossier `bug-reports/` du serveur, boîte mail, ou fichier `bug-report-<date>.json` téléchargé sur le poste.
+2. Lire `rapport.json` : la description, les étapes, le profil et la langue. Le fichier `erreurs.txt` donne les dernières erreurs du jeu.
+3. Pour reproduire avec la même progression : copier les valeurs de `sauvegarde` dans le `localStorage` d'un navigateur de test (console F12).
+4. Si l'envoi ne marche plus : voir [SIGNALEMENT_DE_BUGS.md](SIGNALEMENT_DE_BUGS.md), section « Si l'envoi échoue ».
 
 ## Après l'incident
 

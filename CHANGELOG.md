@@ -9,7 +9,11 @@ Au moment d'un tag de version (`git tag vX.Y`), la section **Non publié** devie
 ## [Non publié]
 
 ### Ajouté
-- Nouveau mini-jeu **Quiz** (culture générale) avec l'API Open Trivia DB : carte dans le carrousel, 10 questions, score et étoiles, textes en anglais et en français, questions de secours sans Internet (#17, ADR 007, `docs/GUIDE_UTILISATEUR.md`)
+- Performance : écran de chargement immédiat (HTML dans `index.html`, puis React) avec le pourcentage et le temps restant, et commande `npm run measure:perf` (ADR 008, `docs/PERFORMANCE.md`)
+- Test `ressources.test.js` : chaque image et chaque son cité dans le code existe dans `public/`
+- CI : rapport de couverture téléchargeable à chaque run, et vérification des vulnérabilités des dépendances du jeu (`npm audit`)
+- Signalement de bugs : bouton 🐞, rapport complet (description, étapes, captures d'écran, sauvegarde, journal d'erreurs), envoyé à un webhook (format Discord), par email ou dans un fichier. Contact réglable dans les Réglages. Serveur de réception `npm run bug-server` et test de bout en bout (ADR 007, `docs/SIGNALEMENT_DE_BUGS.md`) (#28)
+- Nouveau mini-jeu **Quiz** (culture générale) avec l'API Open Trivia DB : carte dans le carrousel, 10 questions, score et étoiles, textes en anglais et en français, questions de secours sans Internet (#17, ADR 009, `docs/GUIDE_UTILISATEUR.md`)
 - Suite de tests (Vitest) lancée avec une seule commande : `npm test` ou `npm run test:coverage`
 - Tests de caractérisation du combat (#6) et de la sauvegarde et des profils (#7), qui figent le comportement reçu
 - CI GitHub Actions sur chaque push et chaque PR : lint, format, build, tests et couverture (sur le mirror privé, voir ADR 002)
@@ -30,6 +34,9 @@ Au moment d'un tag de version (`git tag vX.Y`), la section **Non publié** devie
 - Traduction : bouton 🌐 dans le menu principal, jeu disponible en anglais et en français, langue sauvegardée. Une langue s'ajoute avec un seul fichier JSON (`docs/AJOUTER_UNE_LANGUE.md`, ADR 006) (DEBT-11, #27)
 
 ### Modifié
+- Musique en MP3 au lieu du WAV : 190 Mo -> 9,5 Mo. Images animées réduites et passées en WebP quand c'est plus léger : 35,5 Mo -> 13,2 Mo. Fond d'écran en WebP. `public/assets` passe de 241 Mo à 38 Mo
+- Carrousel plus fluide : plus de flou sur les cartes de côté, transitions de 300 ms au lieu de 500 ms
+- Images chargées à la demande et décodées sans bloquer l'affichage, police chargée dans `index.html`, animations réduites si le système le demande
 - La sauvegarde passe par un seul module `src/services/storage.js`, testé à 100 % (DEBT-05, #11)
 - Le hasard et la date de connexion sont injectés dans la logique du jeu, qui devient testable (DEBT-08, #12)
 - La préparation commune des tests d'App est regroupée dans `preparerLeJeu.js` (#12)
@@ -50,6 +57,8 @@ Au moment d'un tag de version (`git tag vX.Y`), la section **Non publié** devie
 - Le micro ne redémarre plus en boucle après une erreur grave (#16)
 
 ### Supprimé
+- `src/constants/assets.js`, du code mort jamais importé qui pointait vers 10 fichiers inexistants
+- Les musiques en WAV et les GIF remplacés par leur version WebP
 - `MenuDrawer_old.jsx`, du code mort jamais importé (DEBT-19, #10)
 - Les `console.log` de debug du micro (DEBT-12, #16)
 

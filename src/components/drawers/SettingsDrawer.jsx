@@ -1,6 +1,7 @@
 import React from 'react';
 import { Users, Music, Trash2, AlertTriangle } from 'lucide-react';
 import ProfileCard from '../profile/ProfileCard';
+import BugReportContactSettings from './BugReportContactSettings';
 import { useTranslation } from '../../i18n/useTranslation';
 
 const SettingsDrawer = ({
@@ -101,6 +102,8 @@ const SettingsDrawer = ({
                                 </div>
                             </div>
                         </div>
+
+                        <BugReportContactSettings />
                     </div>
                 </div>
 

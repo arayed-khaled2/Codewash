@@ -15,7 +15,7 @@ const fichiersDuJeu = readdirSync('src', { recursive: true }).filter(
 const chemins = new Set();
 for (const fichier of fichiersDuJeu) {
     const code = readFileSync(`src/${fichier}`, 'utf-8');
-    for (const trouve of code.matchAll(/['"`](assets\/sounds\/[^'"`$]+\.wav)['"`]/g)) {
+    for (const trouve of code.matchAll(/['"`](assets\/sounds\/[^'"`$]+\.(?:wav|mp3))['"`]/g)) {
         chemins.add(trouve[1]);
     }
 }

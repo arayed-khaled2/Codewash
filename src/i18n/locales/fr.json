@@ -29,6 +29,12 @@
         "title": "Level Up !",
         "logoAlt": "Logo du jeu"
     },
+    "loading": {
+        "title": "Chargement",
+        "progress": "{percent} %",
+        "timeLeft": "encore environ {seconds} s",
+        "starting": "Démarrage..."
+    },
     "lootbox": {
         "levelReached": "NIVEAU {level} ATTEINT !",
         "unlocked": "Débloqué",
@@ -52,7 +58,13 @@
         "music": "Volume de la musique",
         "sfx": "Volume des effets",
         "dangerZone": "Zone dangereuse",
-        "deleteProgress": "EFFACER LA PROGRESSION DU PROFIL"
+        "deleteProgress": "EFFACER LA PROGRESSION DU PROFIL",
+        "bugContact": "Rapports de bug",
+        "bugContactHelp": "Où partent les rapports envoyés avec le bouton bug. Indique une adresse de serveur (webhook) ou un email. Laisse les deux vides pour garder les réglages par défaut.",
+        "bugContactUrl": "Adresse du serveur (webhook)",
+        "bugContactEmail": "Email",
+        "bugContactSave": "Enregistrer",
+        "bugContactSaved": "Enregistré ✓"
     },
     "reset": {
         "title": "Effacer la progression ?",
@@ -76,8 +88,38 @@
         "error": "Mauvaise réponse. Réessaie !"
     },
     "bugReport": {
-        "title": "Tu as trouvé un bug ?",
-        "text": "Oh non... C'est nul..."
+        "title": "Signaler un bug",
+        "intro": "Explique-nous ce qui ne va pas. Ton rapport nous aide à réparer le jeu.",
+        "description": "Qu'est-ce qui s'est passé ?",
+        "descriptionPlaceholder": "Exemple : le jeu de calcul s'est bloqué après le boss",
+        "steps": "Comment refaire le bug ? (facultatif)",
+        "stepsPlaceholder": "1. Ouvrir le jeu de calcul  2. Battre le boss  3. ...",
+        "reporter": "Ton nom ou ton email, pour pouvoir te répondre (facultatif)",
+        "screenshots": "Captures d'écran ({max} au maximum)",
+        "addScreenshots": "Ajouter des captures d'écran",
+        "removeScreenshot": "Retirer {name}",
+        "includeSave": "Joindre ma sauvegarde du jeu",
+        "includeLogs": "Joindre le journal d'erreurs ({count} erreurs enregistrées)",
+        "sendTo": "Le rapport partira vers : {target}",
+        "targetWebhook": "le serveur des rapports de bug",
+        "targetEmail": "{email}, par email",
+        "targetFile": "un fichier sur cet ordinateur (aucun contact n'est réglé)",
+        "send": "Envoyer le rapport",
+        "sending": "Envoi...",
+        "downloadInstead": "Enregistrer le rapport dans un fichier",
+        "close": "Fermer",
+        "success": {
+            "webhook": "Rapport envoyé. Merci !",
+            "email": "Ton application mail s'est ouverte. Joins le fichier {file} qui vient d'être téléchargé, puis envoie le mail.",
+            "fichier": "Aucun contact n'est réglé : le rapport a été enregistré dans le fichier {file}. Donne ce fichier à la personne qui s'occupe du jeu."
+        },
+        "errors": {
+            "description": "Décris le bug (au moins 10 caractères).",
+            "network": "Impossible de joindre le serveur des rapports. Vérifie la connexion internet.",
+            "server": "Le serveur des rapports a refusé le rapport.",
+            "url": "L'adresse doit commencer par http:// ou https://",
+            "email": "Cette adresse email n'est pas valide."
+        }
     },
     "menu": {
         "title": "Succès",

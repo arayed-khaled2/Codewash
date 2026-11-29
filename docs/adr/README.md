@@ -10,7 +10,9 @@ Un ADR (Architecture Decision Record) explique une décision importante : le pro
 | [004](004-seuils-de-couverture.md) | Seuils de couverture en cliquet | Acceptée |
 | [005](005-build-exe-sur-tag.md) | Construction du .exe seulement sur un tag | Acceptée |
 | [006](006-traduction.md) | Traduction avec des fichiers JSON et un petit module maison | Acceptée |
-| [007](007-quiz-trivia.md) | Quiz : API Open Trivia DB, en dehors des niveaux et des succès | Acceptée |
+| [007](007-signalement-de-bugs.md) | Signalement de bugs : webhook configurable, avec l'email et le fichier en secours | Acceptée |
+| [008](008-performance.md) | Performance : écran de chargement immédiat et fichiers allégés | Acceptée |
+| [009](009-quiz-trivia.md) | Quiz : API Open Trivia DB, en dehors des niveaux et des succès | Acceptée |
 
 Pour ajouter un ADR : copier le modèle ci-dessous dans un nouveau fichier numéroté.
 

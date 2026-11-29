@@ -1102,7 +1102,11 @@ const App = () => {
                 currentSkills={skills}
             />
             <ResetModal isOpen={isResetOpen} onClose={() => setIsResetOpen(false)} onConfirm={handleReset} />
-            <BugReportModal isOpen={isBugReportOpen} onClose={() => setIsBugReportOpen(false)} />
+            <BugReportModal
+                isOpen={isBugReportOpen}
+                onClose={() => setIsBugReportOpen(false)}
+                profil={currentProfile}
+            />
 
             {/* Top Right Buttons */}
             {/* Button dimensions: p-3 (12px) + icon(48px) + p-3 (12px) + border-2*2 (4px) = 76px + 8px gap = 84px spacing */}
@@ -1321,7 +1325,7 @@ const App = () => {
                         return (
                             <div
                                 key={item.key}
-                                className="absolute transition-all duration-500 ease-out"
+                                className="absolute transition-[transform,opacity,filter] duration-300 ease-out"
                                 style={{
                                     transform: `translateX(${item.offset * 320}px) translateY(${translateY}px) rotateX(${rotateX}deg) scale(${item.offset === 0 ? 1.1 : 0.85})`,
                                     opacity:
@@ -1333,7 +1337,9 @@ const App = () => {
                                                 ? 0.3
                                                 : 0.6,
                                     zIndex: isItemBattling ? 50 : item.offset === 0 ? 20 : 10 - Math.abs(item.offset),
-                                    filter: item.offset === 0 ? 'none' : 'brightness(0.5) blur(1px)',
+                                    // Performance (feature Performance) : le flou sur 4 cartes animées coûtait cher à chaque image ; on garde l'assombrissement
+                                    filter: item.offset === 0 ? 'none' : 'brightness(0.5)',
+                                    willChange: 'transform, opacity',
                                     cursor: item.offset !== 0 && !battlingSkillId ? 'pointer' : 'default',
                                     // Smooth entry/exit transitions along the parabola
                                     transitionTimingFunction: 'cubic-bezier(0.4, 0.0, 0.2, 1)',

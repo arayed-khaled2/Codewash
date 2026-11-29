@@ -29,6 +29,12 @@
         "title": "Level Up!",
         "logoAlt": "Game logo"
     },
+    "loading": {
+        "title": "Loading",
+        "progress": "{percent}%",
+        "timeLeft": "about {seconds} s left",
+        "starting": "Starting..."
+    },
     "lootbox": {
         "levelReached": "LEVEL {level} REACHED!",
         "unlocked": "Unlocked",
@@ -52,7 +58,13 @@
         "music": "Music Volume",
         "sfx": "SFX Volume",
         "dangerZone": "Danger Zone",
-        "deleteProgress": "DELETE PROFILE PROGRESS"
+        "deleteProgress": "DELETE PROFILE PROGRESS",
+        "bugContact": "Bug reports",
+        "bugContactHelp": "Where the reports sent with the bug button go. Fill in a server address (webhook) or an email. Leave both empty to use the default settings.",
+        "bugContactUrl": "Server address (webhook)",
+        "bugContactEmail": "Email",
+        "bugContactSave": "Save",
+        "bugContactSaved": "Saved ✓"
     },
     "reset": {
         "title": "Delete Progress?",
@@ -76,8 +88,38 @@
         "error": "Incorrect answer. Try again!"
     },
     "bugReport": {
-        "title": "Discovered a bug?",
-        "text": "Whoa... That sucks..."
+        "title": "Report a bug",
+        "intro": "Tell us what went wrong. Your report helps us fix the game.",
+        "description": "What happened?",
+        "descriptionPlaceholder": "Example: the math game froze after I beat the boss",
+        "steps": "How can we make it happen again? (optional)",
+        "stepsPlaceholder": "1. Open the math game  2. Beat the boss  3. ...",
+        "reporter": "Your name or email, so we can answer you (optional)",
+        "screenshots": "Screenshots (up to {max})",
+        "addScreenshots": "Add screenshots",
+        "removeScreenshot": "Remove {name}",
+        "includeSave": "Attach my game save",
+        "includeLogs": "Attach the error log ({count} errors recorded)",
+        "sendTo": "The report will go to: {target}",
+        "targetWebhook": "the bug report server",
+        "targetEmail": "{email}, by email",
+        "targetFile": "a file on this computer (no contact is set up)",
+        "send": "Send the report",
+        "sending": "Sending...",
+        "downloadInstead": "Save the report in a file instead",
+        "close": "Close",
+        "success": {
+            "webhook": "Report sent. Thank you!",
+            "email": "Your email app has opened. Attach the file {file} that was just downloaded, then send the email.",
+            "fichier": "No contact is set up, so the report was saved as {file}. Give this file to the person who looks after the game."
+        },
+        "errors": {
+            "description": "Please describe the bug (at least 10 characters).",
+            "network": "Could not reach the bug report server. Check the internet connection.",
+            "server": "The bug report server refused the report.",
+            "url": "The address must start with http:// or https://",
+            "email": "This email address is not valid."
+        }
     },
     "menu": {
         "title": "Achievements",
