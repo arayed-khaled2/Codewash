@@ -38,3 +38,16 @@ jobs:
 
             - name: Tests + couverture
               run: npm run test:coverage
+
+            # Rapport de couverture HTML téléchargeable depuis la page du run (onglet Summary > Artifacts)
+            - name: Publier le rapport de couverture
+              if: always()
+              uses: actions/upload-artifact@v4
+              with:
+                  name: couverture
+                  path: coverage/
+                  retention-days: 14
+
+            # Vulnérabilités graves dans les dépendances du jeu (pas les outils de build, voir DEBT-16)
+            - name: Vulnérabilités des dépendances du jeu
+              run: npm audit --omit=dev --audit-level=high

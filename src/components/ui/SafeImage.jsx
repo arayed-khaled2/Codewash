@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 
-const SafeImage = ({ src, alt, className, onClick }) => {
+// Performance (feature Performance) : les images se décodent sans bloquer l'affichage, et celles qui sont hors de l'écran
+// (tiroirs fermés, cartes cachées) ne sont chargées que quand elles deviennent visibles.
+const SafeImage = ({ src, alt, className, onClick, loading = 'lazy' }) => {
     const [error, setError] = useState(false);
     useEffect(() => {
         // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -19,7 +21,17 @@ const SafeImage = ({ src, alt, className, onClick }) => {
         );
     }
 
-    return <img src={src} alt={alt} className={className} onError={() => setError(true)} onClick={onClick} />;
+    return (
+        <img
+            src={src}
+            alt={alt}
+            className={className}
+            loading={loading}
+            decoding="async"
+            onError={() => setError(true)}
+            onClick={onClick}
+        />
+    );
 };
 
 export default SafeImage;
